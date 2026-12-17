@@ -408,7 +408,7 @@
     align-items:center; justify-content:center; text-align:center; color:#fff; overflow:hidden;
     background:radial-gradient(120% 120% at 50% 20%,#161a24 0%,#0A0B10 60%,#08090d 100%);
     transition:opacity .2s ease, visibility .2s ease; }
-  #splashScreen.hide{ opacity:0; pointer-events:none; visibility:hidden; }
+  #splashScreen.hide{ opacity:0; pointer-events:none; visibility:hidden; display:none !important; }
   .splash-crystal{ position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center;
     gap:16px; padding:28px 36px; border-radius:28px; overflow:hidden;
     background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,.1);
@@ -940,6 +940,25 @@
 </div>
 
 <script>
+window.onerror = function(msg, src, line, col, err){
+  try{
+    var warn=document.createElement('div');
+    warn.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#c0392b;color:#fff;font:12px/1.4 Arial,sans-serif;padding:10px 12px;box-shadow:0 4px 14px rgba(0,0,0,.4);white-space:pre-wrap;word-break:break-word;';
+    warn.textContent='JS ошибка (строка '+(line||'?')+'): '+(msg||'')+' — '+(src||'');
+    document.body.appendChild(warn);
+  }catch(e){}
+  return false;
+};
+window.addEventListener('unhandledrejection', function(ev){
+  try{
+    var r=ev && ev.reason;
+    var msg=(r && (r.message || r.toString())) || String(r);
+    var warn=document.createElement('div');
+    warn.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#8e44ad;color:#fff;font:12px/1.4 Arial,sans-serif;padding:10px 12px;box-shadow:0 4px 14px rgba(0,0,0,.4);white-space:pre-wrap;word-break:break-word;';
+    warn.textContent='Promise rejection: '+msg;
+    document.body.appendChild(warn);
+  }catch(e){}
+});
 var tg = (window.vkBridge) || null;
 /* VK Bridge: НЕБЛОКИРУЮЩАЯ инициализация VK Mini App.
    Интерфейс витрины рисуется сразу при загрузке DOM, а VKWebAppInit
@@ -976,7 +995,11 @@ function haptic(kind){ vibrateApp(kind||'light'); }
     var splash=document.getElementById('splashScreen');
     if(splash){
       splash.classList.add('hide');
-      setTimeout(function(){ if(splash.parentNode) splash.parentNode.removeChild(splash); }, 200);
+      try{ splash.style.setProperty('display','none','important'); }catch(e){}
+      setTimeout(function(){
+        try{ if(splash.parentNode) splash.parentNode.removeChild(splash); }catch(e){}
+        try{ splash.remove(); }catch(e){}
+      }, 200);
     }
   }
   var splashShownAt = Date.now();
