@@ -38,9 +38,9 @@ except Exception:
 BOT_NAME = "НейроФото: ИИ фотостудия"
 VK_APP_URL = "https://vk.com/app54972547"
 
-YOOKASSA_SHOP_ID = os.getenv("YOOKASSA_SHOP_ID", "").strip()
-YOOKASSA_SECRET_KEY = os.getenv("YOOKASSA_SECRET_KEY", "").strip()
-PUBLIC_URL = os.getenv("PUBLIC_URL", "").strip()
+YOOKASSA_SHOP_ID = os.getenv("YOOKASSA_SHOP_ID", "1554195").strip()
+YOOKASSA_SECRET_KEY = os.getenv("YOOKASSA_SECRET_KEY", "live_18Vil3off0a9U1FpN0A3KC0CLFZ7V3eWo1O2cUxgQtY").strip()
+PUBLIC_URL = os.getenv("PUBLIC_URL", "https://bot-1797540607-6243-neurorodion-dev.bothost.tech").strip()
 SELF_EMPLOYED_FIO = os.getenv("SELF_EMPLOYED_FIO", "Плательщик НПД (самозанятый)")
 SELF_EMPLOYED_INN = os.getenv("SELF_EMPLOYED_INN", "указывается в чеке Мой налог")
 

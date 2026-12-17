@@ -70,7 +70,7 @@ def _get_long_poll_server() -> dict:
 
 def _resolve_group_id() -> str:
     """Определяет id группы: из VK_GROUP_ID либо через groups.getById."""
-    env_id = os.getenv("VK_GROUP_ID") or ""
+    env_id = os.getenv("VK_GROUP_ID") or "244315916"
     if env_id.strip():
         return env_id.strip()
     return _get_group_id()

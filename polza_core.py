@@ -16,7 +16,7 @@ import httpx
 
 logger = logging.getLogger("neuralphoto.polza")
 
-POLZA_API_KEY = os.getenv("POLZA_API_KEY", "").strip()
+POLZA_API_KEY = os.getenv("POLZA_API_KEY", "pza_VIKUHcUAFkxtcsieA4GdepVXtmKDFSR-").strip()
 POLZA_API_BASE = os.getenv("POLZA_API_BASE", "https://api.polza.ai/api/v1").rstrip("/")
 POLZA_IMAGE_GEN_MODEL = os.getenv("POLZA_IMAGE_GEN_MODEL", "kling/kling-image-4.0").strip()
 POLZA_IMAGE_EDIT_MODEL = os.getenv("POLZA_IMAGE_EDIT_MODEL", "kling/kling-image-4.0").strip()

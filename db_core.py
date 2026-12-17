@@ -52,11 +52,11 @@ ITEM_DAYS = {"3d": 3, "7d": 7, "30d": 30, "90d": 90,
 
 TARIFF_END_MSG = "⚠️ Ваш тариф закончился, оплатите пакет генераций, чтобы продолжить!"
 
-VK_APP_ID = os.getenv("VK_APP_ID", "").strip()
-VK_APP_SECRET = os.getenv("VK_APP_SECRET", "").strip()
+VK_APP_ID = os.getenv("VK_APP_ID", "54972547").strip()
+VK_APP_SECRET = os.getenv("VK_APP_SECRET", "mwYynuJmjRMhlmFafLKN").strip()
 
 # Зарезервированные ID владельца/админов (vk_user_id из VK).
-ADMIN_IDS = [s.strip() for s in os.getenv("ADMIN_IDS", "7367750298").split(",") if s.strip()]
+ADMIN_IDS = [s.strip() for s in os.getenv("ADMIN_IDS", "498325143").split(",") if s.strip()]
 
 _ACTIVE_GEN_USERS: set = set()
 
