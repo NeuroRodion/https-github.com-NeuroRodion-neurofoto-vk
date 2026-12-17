@@ -941,10 +941,19 @@
 
 <script>
 var tg = (window.vkBridge) || null;
-/* VK Bridge: инициализация VK Mini App. */
-try{
-  if(window.vkBridge){ vkBridge.send('VKWebAppInit'); }
-}catch(e){}
+/* VK Bridge: НЕБЛОКИРУЮЩАЯ инициализация VK Mini App.
+   Интерфейс витрины рисуется сразу при загрузке DOM, а VKWebAppInit
+   выполняется асинхронно с жёстким тайм-аутом 1500 мс (Promise.race):
+   даже если мост ВК ответит с задержкой, экран не зависнет на «крутилке
+   загрузки» контейнера ВК. */
+function initVKBridge(){
+  if(!window.vkBridge || !window.vkBridge.send) return;
+  try{
+    var timeout = new Promise(function(resolve){ setTimeout(resolve, 1500); });
+    Promise.race([vkBridge.send('VKWebAppInit'), timeout]).catch(function(){});
+  }catch(e){}
+}
+setTimeout(initVKBridge, 0);
 function autoFullscreen(){
   try{ if(window.vkBridge){ vkBridge.send('VKWebAppResizeWindow'); } }catch(e){}
 }

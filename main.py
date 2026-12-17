@@ -800,6 +800,14 @@ async def main():
         response = await handler(request)
         if request.path.startswith("/webapp_assets/"):
             response.headers["Cache-Control"] = "public, max-age=604800"
+        # Для всех ответов на /webapp и / гарантированно убираем X-Frame-Options
+        # (если его добавляет прокси) и разрешаем ВКонтакте открывать мини-приложение
+        # внутри своего окна (iframe) через Content-Security-Policy frame-ancestors.
+        if request.path in ("/webapp", "/") or request.path.startswith("/webapp"):
+            response.headers.pop("X-Frame-Options", None)
+            response.headers["Content-Security-Policy"] = ("frame-ancestors 'self' "
+                                                           "https://*.vk.com https://*.vk.ru "
+                                                           "https://vk.com https://vk.ru;")
         return response
 
     app = web.Application(client_max_size=25 * 1024 * 1024, middlewares=[_cache_control_middleware])
