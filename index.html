@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#06060A"/>
+<meta name="description" content="НейроФото: ИИ фотостудия — глянцевая фотосессия и живые видео 9:16 из одного вашего селфи всего за 15 секунд. 50+ журнальных образов, студийный свет 8K, сохранение 100% черт лица. Первое фото — бесплатно. Оплата через ЮKassa."/>
+<title>НейроФото: ИИ фотостудия — глянцевая фотосессия и живые видео 9:16 из одного селфи</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Cinzel:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#06060A;
+    --bg-2:#0a0a12;
+    --card:rgba(16,17,28,.55);
+    --card-solid:#10111c;
+    --line:rgba(255,255,255,.08);
+    --line-top:rgba(255,255,255,.16);
+    --txt:#F4F1EA;
+    --mut:rgba(244,241,234,.62);
+    --mut2:rgba(244,241,234,.42);
+    --gold:#D9BA8A;
+    --gold-bright:#EFD6A7;
+    --gold-deep:#B98D51;
+    --gold-soft:rgba(217,186,138,.14);
+    --indigo:#6A6BFF;
+    --indigo-e:#3B2DFF;
+    --indigo-soft:rgba(106,107,255,.16);
+    --glass:rgba(16,17,28,.55);
+    --radius-xl:28px;
+    --radius-lg:20px;
+    --radius-md:16px;
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--txt);
+    font-family:'Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    font-weight:400;
+    line-height:1.6;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+    position:relative;
+  }
+  h1,h2,h3,.display,.logo,.serif{font-family:'Playfair Display',Georgia,'Times New Roman',serif;}
+  .accent,.cinzel{font-family:'Cinzel',Georgia,serif;}
+  ::selection{background:rgba(239,214,167,.35);color:#fff;}
+  a{color:inherit;text-decoration:none;}
+  img{display:block;max-width:100%;}
+  button{font-family:inherit;cursor:pointer;}
+
+  .wrap{max-width:1220px;margin:0 auto;padding:0 26px;}
+  .eyebrow{
+    font-family:'Manrope';font-weight:600;
+    font-size:11px;letter-spacing:.42em;text-transform:uppercase;
+    color:var(--gold);margin-bottom:22px;display:inline-flex;align-items:center;gap:12px;
+  }
+  .eyebrow::before{content:'';width:26px;height:1px;background:linear-gradient(90deg,var(--gold),transparent);}
+  .eyebrow.center::after{content:'';width:26px;height:1px;background:linear-gradient(90deg,transparent,var(--gold));}
+
+  /* ===== Обсидиановый фон: жидкое стекло + световые грани + атмосферное свечение ===== */
+  body::before{
+    content:'';position:fixed;inset:0;z-index:-3;pointer-events:none;
+    background:
+      radial-gradient(75% 45% at 80% -5%, rgba(106,107,255,.10), transparent 62%),
+      radial-gradient(60% 42% at 6% 10%, rgba(217,186,138,.10), transparent 60%),
+      radial-gradient(50% 55% at 50% 115%, rgba(59,45,255,.10), transparent 62%),
+      linear-gradient(180deg,#06060A 0%, #0a0a14 50%, #06060A 100%);
+  }
+  body::after{
+    content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:.4;
+    background-image:
+      radial-gradient(rgba(244,241,234,.05) 1px, transparent 1px),
+      linear-gradient(115deg, transparent 0%, rgba(255,255,255,.014) 30%, transparent 50%);
+    background-size:38px 38px, 100% 100%;
+  }
+  .glow-orb{position:fixed;z-index:-1;border-radius:50%;filter:blur(90px);opacity:.5;pointer-events:none;}
+  .orb-1{top:-120px;left:-80px;width:480px;height:480px;background:radial-gradient(circle,var(--indigo-soft),transparent 65%);}
+  .orb-2{top:30%;right:-140px;width:520px;height:520px;background:radial-gradient(circle,var(--gold-soft),transparent 65%);animation:drift 18s ease-in-out infinite alternate;}
+  .orb-3{bottom:-140px;left:22%;width:520px;height:520px;background:radial-gradient(circle,var(--indigo-soft),transparent 68%);animation:drift 22s ease-in-out infinite alternate-reverse;}
+  @keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(30px,-40px) scale(1.08)}}
+
+  /* ===== Появления при скролле ===== */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+  .reveal{opacity:0;transform:translateY(30px);transition:opacity 1s var(--ease),transform 1s var(--ease);transition-delay:var(--d,0s);}
+  .reveal.in{opacity:1;transform:none;}
+  .reveal[data-d="1"]{--d:.08s}.reveal[data-d="2"]{--d:.16s}.reveal[data-d="3"]{--d:.24s}.reveal[data-d="4"]{--d:.32s}.reveal[data-d="5"]{--d:.4s}
+
+  /* ===== Стеклянные карточки ===== */
+  .glass{
+    background:var(--glass);
+    backdrop-filter:blur(24px) saturate(1.2);
+    -webkit-backdrop-filter:blur(24px) saturate(1.2);
+    border:1px solid var(--line);
+    border-radius:var(--radius-lg);
+    position:relative;
+    box-shadow:0 24px 70px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .glass::before{
+    content:'';position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,0) 34%,rgba(106,107,255,.06) 50%,rgba(255,255,255,0) 68%,rgba(217,186,138,.10));
+    -webkit-mask:linear-gradient(#000,#000) content-box,linear-gradient(#000,#000);
+    -webkit-mask-composite:xor;
+    mask-composite:exclude;
+    opacity:.7;
+  }
+
+  /* ===== Кнопки ===== */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    font-family:'Manrope';font-weight:700;font-size:14px;
+    padding:17px 30px;border-radius:999px;cursor:pointer;border:1px solid var(--line-top);
+    color:var(--txt);white-space:nowrap;position:relative;
+    transition:transform .35s var(--ease),box-shadow .35s,background .35s,border-color .35s;
+  }
+  .btn--glow{
+    background:linear-gradient(135deg,var(--gold-bright),var(--gold) 45%,var(--gold-deep));
+    color:#0b0804;border-color:transparent;font-weight:800;
+    box-shadow:0 18px 50px rgba(217,186,138,.35), inset 0 1px 0 rgba(255,255,255,.6), 0 0 40px rgba(217,186,138,.18);
+    animation:btnGlow 3s ease-in-out infinite;
+  }
+  .btn--glow:hover{transform:translateY(-3px);box-shadow:0 26px 64px rgba(217,186,138,.5), inset 0 1px 0 rgba(255,255,255,.7), 0 0 70px rgba(217,186,138,.35);}
+  .btn--glow:active{transform:translateY(0);}
+  .btn--indigo{
+    background:linear-gradient(135deg,var(--indigo),var(--indigo-e));color:#fff;border-color:transparent;
+    box-shadow:0 18px 46px rgba(59,45,255,.4), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .btn--indigo:hover{transform:translateY(-3px);box-shadow:0 24px 58px rgba(59,45,255,.55), inset 0 1px 0 rgba(255,255,255,.3);}
+  .btn--ghost{background:rgba(255,255,255,.04);border-color:var(--line);backdrop-filter:blur(10px);}
+  .btn--ghost:hover{background:rgba(255,255,255,.08);border-color:var(--line-top);transform:translateY(-2px);}
+  .btn .shine{position:absolute;top:0;left:-120%;width:70%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);transition:left .8s var(--ease);pointer-events:none;}
+  .btn:hover .shine{left:160%;}
+  @keyframes btnGlow{
+    0%,100%{box-shadow:0 18px 50px rgba(217,186,138,.35), inset 0 1px 0 rgba(255,255,255,.6), 0 0 30px rgba(217,186,138,.14);}
+    50%{box-shadow:0 18px 62px rgba(217,186,138,.5), inset 0 1px 0 rgba(255,255,255,.7), 0 0 60px rgba(217,186,138,.32);}
+  }
+
+  /* ===== Шапка ===== */
+  .nav{
+    position:sticky;top:0;left:0;right:0;z-index:900;
+    background:rgba(6,6,10,.65);backdrop-filter:blur(24px) saturate(1.2);-webkit-backdrop-filter:blur(24px) saturate(1.2);
+    border-bottom:1px solid var(--line);
+  }
+  .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:78px;gap:20px;}
+  .nav-logo{font-family:'Manrope';font-size:19px;font-weight:800;letter-spacing:.01em;display:flex;align-items:center;gap:12px;}
+  .nav-logo .mark{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--gold-bright),var(--gold-deep));box-shadow:0 0 16px rgba(217,186,138,.95);}
+  .nav-links{display:flex;align-items:center;gap:36px;}
+  .nav-links a{color:var(--mut);font-size:13.5px;font-weight:500;letter-spacing:.03em;position:relative;transition:color .25s;}
+  .nav-links a::after{content:'';position:absolute;left:0;bottom:-8px;width:0;height:1px;background:linear-gradient(90deg,var(--gold),transparent);transition:width .35s var(--ease);}
+  .nav-links a:hover{color:#fff;}
+  .nav-links a:hover::after{width:100%;}
+  .nav-actions{display:flex;align-items:center;gap:12px;}
+  .burger{display:none;width:44px;height:44px;border-radius:13px;background:var(--card-solid);border:1px solid var(--line);color:#fff;font-size:20px;align-items:center;justify-content:center;}
+
+  /* ===== HERO ===== */
+  .hero{padding:64px 0 40px;position:relative;}
+  .hero-inner{display:grid;grid-template-columns:1.02fr .98fr;gap:56px;align-items:center;}
+  .hero h1{
+    font-size:56px;line-height:1.05;letter-spacing:-.02em;font-weight:600;
+    margin:0 0 22px;color:#fff;
+  }
+  .hero h1 .grad{
+    background:linear-gradient(120deg,var(--gold-bright),var(--gold) 40%,var(--indigo));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+  }
+  .hero h1 em{font-style:italic;color:var(--gold);}
+  .hero .lead{font-size:16.5px;color:var(--mut);max-width:480px;margin-bottom:34px;font-weight:400;letter-spacing:.01em;}
+  .hero .lead b{color:var(--txt);font-weight:600;}
+  .hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:36px;}
+  .hero .cta-btn{font-size:15px;padding:19px 34px;}
+  .hero-trust{display:flex;gap:26px;flex-wrap:wrap;}
+  .trust-item{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--mut2);letter-spacing:.02em;}
+  .trust-item .ti{width:22px;height:22px;border-radius:50%;border:1px solid var(--line-top);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--gold);flex-shrink:0;}
+
+  /* ===== До / После шторка ===== */
+  .showcase{position:relative;}
+  .ba-stand{
+    position:relative;border-radius:26px;overflow:hidden;aspect-ratio:3/3.8;
+    border:1px solid var(--line-top);
+    background:#0c0c14;
+    box-shadow:0 60px 130px rgba(0,0,0,.75), 0 0 0 1px rgba(255,255,255,.03), 0 0 80px rgba(106,107,255,.10);
+    touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  .ba-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;}
+  .ba-after{position:absolute;inset:0;overflow:hidden;}
+  .ba-after img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;}
+  .ba-before-layer{filter:saturate(.55) contrast(.88) brightness(.92);}
+  .ba-grain{position:absolute;inset:0;pointer-events:none;z-index:1;mix-blend-mode:overlay;opacity:.4;background-image:radial-gradient(rgba(0,0,0,.35) 1px,transparent 1px);background-size:3px 3px;}
+  .ba-label{
+    position:absolute;top:18px;z-index:6;font-size:10px;font-weight:700;
+    letter-spacing:.3em;text-transform:uppercase;color:var(--txt);
+    background:rgba(6,6,10,.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border:1px solid var(--line);padding:8px 16px;border-radius:999px;
+  }
+  .ba-before{left:18px;color:var(--mut);}
+  .ba-after-lb{right:18px;top:132px;color:var(--txt);border-color:rgba(239,214,167,.25);background:rgba(6,6,10,.65);}
+  .ba-handle{position:absolute;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--gold),rgba(239,214,167,.4));z-index:6;cursor:ew-resize;transform:translateX(-1px);box-shadow:0 0 24px rgba(239,214,167,.5);}
+  .ba-handle::before{
+    content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:56px;height:56px;border-radius:50%;background:rgba(6,6,10,.55);backdrop-filter:blur(10px);
+    border:1px solid rgba(239,214,167,.5);box-shadow:0 10px 26px rgba(0,0,0,.5);
+  }
+  .ba-handle::after{content:'⟷';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:var(--gold-bright);font-size:19px;z-index:2;font-weight:700;}
+  .ba-caption{
+    position:absolute;bottom:18px;left:50%;transform:translateX(-50%);z-index:7;
+    white-space:nowrap;background:rgba(6,6,10,.65);backdrop-filter:blur(16px);
+    border:1px solid var(--line);padding:11px 20px;border-radius:999px;
+    font-size:12px;letter-spacing:.03em;color:var(--txt);display:inline-flex;gap:9px;align-items:center;font-weight:500;
+  }
+  .ba-caption .spark{color:var(--gold);}
+  .frames-chip{
+    position:absolute;top:-16px;right:-8px;z-index:8;background:var(--gold-soft);
+    border:1px solid rgba(217,186,138,.4);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    border-radius:16px;padding:14px 18px;text-align:center;
+    box-shadow:0 20px 50px rgba(0,0,0,.5);
+  }
+  .frames-chip .n{font-family:'Playfair Display';font-size:22px;color:var(--gold-bright);font-weight:700;line-height:1;}
+  .frames-chip .l{font-size:10.5px;color:var(--mut);letter-spacing:.04em;margin-top:4px;font-weight:500;}
+
+  /* ===== Бегущая строка ===== */
+  .marquee{position:relative;overflow:hidden;padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);}
+  .marquee-track{display:flex;width:max-content;animation:scrollX 34s linear infinite;gap:0;}
+  .marquee:hover .marquee-track{animation-play-state:paused;}
+  @keyframes scrollX{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+  .mq-item{display:flex;align-items:center;gap:26px;padding:0 26px;white-space:nowrap;font-family:'Playfair Display';font-style:italic;font-size:17px;color:var(--mut);letter-spacing:.02em;}
+  .mq-item .m-dot{width:6px;height:6px;border-radius:50%;background:linear-gradient(135deg,var(--gold-bright),var(--gold));flex-shrink:0;box-shadow:0 0 8px rgba(217,186,138,.7);}
+
+  /* ===== Секции ===== */
+  section{padding:104px 0;}
+  .sec-head{max-width:740px;margin-bottom:56px;}
+  .sec-head.center{text-align:center;margin-left:auto;margin-right:auto;display:flex;flex-direction:column;align-items:center;}
+  .sec-head.center .eyebrow::after{content:'';width:26px;height:1px;background:linear-gradient(90deg,transparent,var(--gold));}
+  .sec-head h2{font-size:44px;line-height:1.12;letter-spacing:-.01em;font-weight:600;color:#fff;margin-bottom:18px;}
+  .sec-head p{color:var(--mut);font-size:16.5px;font-weight:400;}
+
+  /* ===== Bento-сетка ===== */
+  .bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(150px,auto);gap:18px;}
+  .bento-card{padding:30px 28px;display:flex;flex-direction:column;overflow:hidden;position:relative;}
+  .bento-card .b-ic{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:20px;background:linear-gradient(135deg,rgba(217,186,138,.14),rgba(106,107,255,.12));border:1px solid var(--line-top);}
+  .bento-card h3{font-size:21px;font-weight:600;color:#fff;margin-bottom:10px;letter-spacing:-.01em;}
+  .bento-card p{color:var(--mut);font-size:14px;font-weight:400;line-height:1.6;}
+  .bento-card .b-badge{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:16px;}
+  .bento-card--large{grid-column:span 2;grid-row:span 2;}
+  .bento-card .b-media{position:absolute;inset:0;z-index:-1;}
+  .bento-card .b-media img{width:100%;height:100%;object-fit:cover;opacity:.5;filter:saturate(1.1);}
+  .bento-card .b-media::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(6,6,10,.9),rgba(6,6,10,.2));}
+  .bento-card:hover{transform:translateY(-4px);border-color:var(--line-top);}
+  .bento-card{transition:transform .5s var(--ease),border-color .4s;}
+  .bento-foot{margin-top:14px;font-size:11px;color:var(--mut2);font-weight:500;letter-spacing:.04em;}
+
+  /* ===== Каталог стилей ===== */
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:34px;justify-content:center;}
+  .filter-btn{
+    padding:12px 22px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--line);
+    color:var(--mut);font-family:'Manrope';font-size:13px;font-weight:600;letter-spacing:.02em;
+    transition:all .3s var(--ease);backdrop-filter:blur(10px);
+  }
+  .filter-btn:hover{border-color:var(--line-top);color:var(--txt);}
+  .filter-btn.active{background:linear-gradient(135deg,var(--gold-bright),var(--gold-deep));color:#0b0804;border-color:transparent;box-shadow:0 10px 30px rgba(217,186,138,.3);}
+  .catalog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+  .style-card{border-radius:var(--radius-lg);overflow:hidden;cursor:pointer;position:relative;display:block;transform-style:preserve-3d;will-change:transform;transition:transform .5s var(--ease);}
+  .style-media{position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:var(--radius-lg);border:1px solid var(--line);}
+  .style-media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.1s var(--ease);}
+  .style-card:hover .style-media img{transform:scale(1.08);}
+  .style-media::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(6,6,10,.92) 0%,rgba(6,6,10,0) 46%);}
+  .style-card::after{
+    content:'';position:absolute;top:0;left:-80%;width:50%;height:100%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.16),transparent);
+    transform:skewX(-20deg);transition:left .7s var(--ease);pointer-events:none;
+  }
+  .style-card:hover::after{left:160%;}
+  .style-tag{position:absolute;top:16px;left:16px;z-index:3;font-size:10px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--txt);background:rgba(6,6,10,.6);backdrop-filter:blur(10px);border:1px solid var(--line);padding:7px 14px;border-radius:999px;}
+  .style-video-tag{position:absolute;top:16px;right:16px;z-index:3;font-size:10px;font-weight:700;color:#fff;background:rgba(59,45,255,.5);backdrop-filter:blur(10px);border:1px solid rgba(106,107,255,.4);padding:7px 12px;border-radius:999px;display:flex;align-items:center;gap:5px;}
+  .style-body{position:absolute;left:20px;right:20px;bottom:18px;z-index:3;display:flex;flex-direction:column;gap:14px;}
+  .style-name{font-family:'Playfair Display';font-size:20px;font-weight:600;color:#fff;line-height:1.2;}
+  .style-cta{
+    display:inline-flex;align-items:center;gap:8px;font-family:'Manrope';font-size:12.5px;font-weight:700;
+    color:var(--gold-bright);background:rgba(217,186,138,.14);border:1px solid rgba(217,186,138,.35);
+    padding:11px 18px;border-radius:999px;width:fit-content;transition:all .3s var(--ease);backdrop-filter:blur(8px);
+  }
+  .style-card:hover .style-cta{background:linear-gradient(135deg,var(--gold-bright),var(--gold-deep));color:#0b0804;border-color:transparent;}
+
+  /* ===== Тарифы ===== */
+  .price-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;align-items:stretch;}
+  .price-card{padding:34px 28px 30px;display:flex;flex-direction:column;position:relative;overflow:visible;transition:transform .5s var(--ease),border-color .4s;}
+  .price-card:hover{transform:translateY(-6px);border-color:var(--line-top);}
+  .price-card--hot{border-color:rgba(217,186,138,.45);background:linear-gradient(180deg,rgba(217,186,138,.10),var(--glass) 60%,var(--glass));}
+  .price-card--hot::after{
+    content:'';position:absolute;top:0;left:14%;right:14%;height:1px;pointer-events:none;
+    background:linear-gradient(90deg,transparent,rgba(239,214,167,.95),transparent);
+  }
+  .p-flag{
+    align-self:flex-start;margin-bottom:18px;font-family:'Manrope';font-size:10px;font-weight:800;
+    letter-spacing:.2em;text-transform:uppercase;color:#0b0804;background:linear-gradient(135deg,var(--gold-bright),var(--gold-deep));
+    padding:7px 14px;border-radius:999px;box-shadow:0 8px 24px rgba(217,186,138,.35);
+  }
+  .p-flag--indigo{background:linear-gradient(135deg,var(--indigo),var(--indigo-e));color:#fff;box-shadow:0 8px 24px rgba(59,45,255,.35);}
+  .p-name{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--mut);margin-bottom:14px;font-weight:600;}
+  .p-stars{font-family:'Playfair Display';font-size:40px;font-weight:700;line-height:1;letter-spacing:-.01em;color:#fff;margin-bottom:6px;}
+  .p-stars small{font-size:14px;color:var(--mut);font-weight:400;letter-spacing:.02em;font-family:'Manrope';}
+  .p-price{font-size:19px;font-weight:700;color:var(--gold-bright);margin:4px 0 12px;}
+  .p-price .rub{color:var(--mut);font-size:14px;font-weight:500;}
+  .p-per{font-size:12px;color:var(--mut2);font-weight:500;margin-bottom:20px;}
+  .p-per b{color:var(--gold);font-weight:700;}
+  .p-feature{font-size:13.5px;color:var(--mut);margin:0 0 26px;line-height:1.65;font-weight:400;flex:1;}
+  .p-btn{justify-content:center;width:100%;padding:15px;font-size:13px;}
+
+  /* ===== Гарантии ===== */
+  .guarantees{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+  .guarantee{padding:28px 26px;display:flex;gap:18px;align-items:flex-start;}
+  .guarantee .g-ic{width:46px;height:46px;border-radius:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:21px;background:linear-gradient(135deg,rgba(16,185,129,.16),rgba(16,185,129,.05));border:1px solid rgba(16,185,129,.3);}
+  .guarantee h4{font-size:16px;font-weight:700;color:#fff;margin-bottom:6px;}
+  .guarantee p{color:var(--mut);font-size:13.5px;font-weight:400;line-height:1.6;}
+
+  /* ===== FAQ ===== */
+  .faq{max-width:840px;margin:0 auto;}
+  .faq-item{margin-bottom:14px;overflow:hidden;border-radius:var(--radius-md);transition:border-color .3s;}
+  .faq-q{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:24px 28px;cursor:pointer;font-size:16px;font-weight:600;color:#fff;letter-spacing:.01em;}
+  .faq-q .chev{color:var(--gold);font-size:26px;font-weight:300;transition:transform .45s var(--ease);flex-shrink:0;line-height:1;}
+  .faq-item.open .chev{transform:rotate(45deg);}
+  .faq-a{max-height:0;overflow:hidden;transition:max-height .55s var(--ease);}
+  .faq-item.open .faq-a{max-height:360px;}
+  .faq-a p{padding:0 28px 26px;color:var(--mut);font-size:14.5px;font-weight:400;}
+  .faq-support{text-align:center;margin-top:34px;}
+
+  /* ===== Финальный CTA ===== */
+  .final-cta{text-align:center;padding:100px 44px;position:relative;overflow:hidden;border-radius:32px;background:var(--glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid var(--line-top);}
+  .final-cta::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 100% at 50% 0%,rgba(217,186,138,.14),transparent 60%),radial-gradient(50% 80% at 50% 120%,rgba(106,107,255,.14),transparent 60%);}
+  .final-cta h2{font-size:50px;letter-spacing:-.01em;line-height:1.1;font-weight:600;position:relative;}
+  .final-cta p{color:var(--mut);max-width:540px;margin:22px auto 38px;font-size:16.5px;font-weight:400;position:relative;}
+  .final-cta .cta-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;position:relative;}
+
+  /* ===== Футер ===== */
+  footer{border-top:1px solid var(--line);padding:64px 0 44px;background:rgba(0,0,0,.25);}
+  .foot-top{display:flex;justify-content:space-between;gap:44px;flex-wrap:wrap;margin-bottom:48px;}
+  .foot-brand{max-width:340px;}
+  .foot-brand .logo{font-family:'Manrope';font-size:19px;font-weight:800;margin-bottom:14px;letter-spacing:.02em;display:flex;align-items:center;gap:10px;color:#fff;}
+  .foot-brand .logo .mark{width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--gold-bright),var(--gold-deep));box-shadow:0 0 14px rgba(217,186,138,.95);}
+  .foot-brand p{color:var(--mut2);font-size:13.5px;font-weight:400;line-height:1.7;}
+  .foot-links{display:flex;gap:56px;flex-wrap:wrap;}
+  .foot-col h4{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--mut2);margin-bottom:20px;font-weight:700;}
+  .foot-col a{display:block;color:var(--mut);font-size:13.5px;margin-bottom:13px;transition:color .2s;cursor:pointer;font-weight:400;}
+  .foot-col a:hover{color:#fff;}
+  .foot-col .pay-line{display:block;color:var(--mut);font-size:13.5px;margin-bottom:13px;font-weight:400;}
+  .foot-bottom{border-top:1px solid var(--line);padding-top:24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--mut2);font-size:12.5px;font-weight:400;}
+  .foot-bottom a{color:var(--mut);transition:color .2s;}
+  .foot-bottom a:hover{color:#fff;}
+
+  /* ===== Модалки ===== */
+  .modal{position:fixed;inset:0;z-index:1000;background:rgba(4,4,8,.8);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);display:none;align-items:center;justify-content:center;padding:24px;}
+  .modal.open{display:flex;}
+  .modal-box{position:relative;background:var(--card-solid);border:1px solid var(--line-top);border-radius:26px;overflow:hidden;max-width:780px;width:100%;max-height:92vh;display:flex;flex-direction:row;animation:fadeUp .5s var(--ease);box-shadow:0 60px 140px rgba(0,0,0,.85);}
+  .modal-close{position:absolute;top:16px;right:16px;z-index:5;width:44px;height:44px;border-radius:50%;background:rgba(6,6,10,.6);border:1px solid var(--line-top);color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,transform .2s;}
+  .modal-close:hover{background:rgba(6,6,10,.92);transform:rotate(90deg);}
+  .modal-visual{flex:0 0 55%;position:relative;overflow:hidden;background:#0c0c14;}
+  .modal-visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
+  .modal-visual::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(16,17,28,.65));}
+  .modal-info{flex:1;padding:52px 38px 40px;display:flex;flex-direction:column;}
+  .modal-info .eyebrow{margin-bottom:16px;}
+  .modal-info h3{font-size:32px;font-weight:600;line-height:1.15;letter-spacing:-.01em;margin-bottom:16px;color:#fff;}
+  .modal-info p{color:var(--mut);font-size:15px;font-weight:400;margin-bottom:32px;}
+  .modal-actions{display:flex;flex-direction:column;gap:12px;margin-top:auto;}
+  .modal-actions .btn{width:100%;padding:18px;}
+  .modal-legal{flex-direction:column;max-width:680px;max-height:86vh;overflow-y:auto;padding:0;}
+  .modal-legal .legal-in{overflow-y:auto;padding:40px 44px;}
+  .modal-legal h3{font-size:26px;margin-bottom:18px;color:#fff;}
+  .modal-legal h4{margin:22px 0 10px;color:#fff;font-size:15px;font-weight:600;}
+  .modal-legal p{color:var(--mut);font-size:14.5px;margin-bottom:10px;font-weight:400;}
+  .modal-legal hr{border:none;border-top:1px solid var(--line);margin:18px 0;}
+
+  /* ===== Мобильное меню ===== */
+  .mobile-menu{position:fixed;inset:0;z-index:960;background:rgba(6,6,10,.98);backdrop-filter:blur(24px);display:none;flex-direction:column;justify-content:center;align-items:center;gap:30px;}
+  .mobile-menu.open{display:flex;}
+  .mobile-menu a{font-family:'Manrope';font-size:26px;font-weight:700;color:var(--txt);}
+  .mobile-menu a:hover,.mobile-menu a:active{color:var(--gold);}
+  .mm-close{position:absolute;top:20px;right:20px;width:46px;height:46px;border-radius:50%;background:var(--card-solid);border:1px solid var(--line);color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;}
+
+  /* ===== Плавающие кнопки ===== */
+  .float{position:fixed;right:22px;bottom:22px;z-index:900;display:flex;flex-direction:column;gap:12px;}
+  .chat-btn{
+    width:60px;height:60px;border-radius:50%;border:none;cursor:pointer;
+    background:linear-gradient(135deg,var(--indigo),var(--indigo-e));
+    box-shadow:0 0 0 2px rgba(106,107,255,.5), 0 16px 40px rgba(0,0,0,.6);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;
+    transition:transform .3s var(--ease),box-shadow .3s;
+  }
+  .chat-btn:hover{transform:translateY(-3px);box-shadow:0 0 0 2px rgba(106,107,255,.8), 0 22px 46px rgba(0,0,0,.7);}
+  .chat-btn .pulse{position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(106,107,255,.5);animation:pulse 2.4s infinite;}
+  @keyframes pulse{0%{transform:scale(.88);opacity:1}70%{transform:scale(1.18);opacity:0}100%{opacity:0}}
+
+  /* ===== Адаптив ===== */
+  @media(max-width:1100px){
+    .bento{grid-template-columns:repeat(3,1fr);}
+    .bento-card--large{grid-column:span 3;}
+    .catalog-grid{grid-template-columns:repeat(2,1fr);}
+    .price-grid{grid-template-columns:repeat(2,1fr);gap:16px;}
+    .hero h1{font-size:46px;}
+  }
+  @media(max-width:900px){
+    .hero-inner{grid-template-columns:1fr;gap:48px;}
+    .hero{padding:48px 0 30px;}
+    .nav-links,.nav .nav-btn{display:none;}
+    .burger{display:inline-flex;}
+  }
+  @media(max-width:760px){
+    .bento{grid-template-columns:repeat(2,1fr);}
+    .bento-card--large{grid-column:span 2;}
+    .guarantees{grid-template-columns:1fr;}
+    .modal-box{flex-direction:column;max-width:480px;}
+    .modal-visual{flex:none;aspect-ratio:3/3.2;width:100%;}
+    .modal-visual::after{background:linear-gradient(to top,transparent,rgba(16,17,28,.4));}
+    .modal-info{padding:32px 26px;}
+    .ba-caption{white-space:normal;max-width:calc(100% - 40px);text-align:center;line-height:1.4;}
+  }
+  @media(max-width:600px){
+    .wrap{padding:0 20px;}
+    .hero h1{font-size:33px;}
+    .sec-head h2{font-size:30px;}
+    .catalog-grid{grid-template-columns:1fr;}
+    .price-grid{grid-template-columns:1fr;gap:16px;}
+    .bento{grid-template-columns:1fr;}
+    .bento-card--large{grid-column:span 1;}
+    .final-cta h2{font-size:32px;}
+    .final-cta{padding:70px 24px;}
+    .foot-links{gap:30px;}
+    .filter-btn{padding:11px 17px;font-size:12px;}
+  }
+</style>
+</head>
+<body>
+<div class="glow-orb orb-1"></div>
+<div class="glow-orb orb-2"></div>
+<div class="glow-orb orb-3"></div>
+
+<!-- ===== ШАПКА ===== -->
+<header class="nav" id="siteNav">
+  <div class="wrap">
+    <a href="#top" class="nav-logo"><span class="mark"></span> НейроФото</a>
+    <nav class="nav-links">
+      <a href="#styles">Стили</a>
+      <a href="#advantages">Возможности</a>
+      <a href="#pricing">Тарифы</a>
+      <a href="#faq">Вопросы</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn--glow nav-btn" href="https://vk.com/app54972547"><span class="shine"></span>✨ Создать фото бесплатно</a>
+      <button class="burger" onclick="document.getElementById('mMenu').classList.add('open')">☰</button>
+    </div>
+  </div>
+</header>
+
+<!-- Мобильное меню -->
+<div class="mobile-menu" id="mMenu">
+  <button class="mm-close" onclick="document.getElementById('mMenu').classList.remove('open')">&times;</button>
+  <a href="#styles" onclick="document.getElementById('mMenu').classList.remove('open')">Стили</a>
+  <a href="#advantages" onclick="document.getElementById('mMenu').classList.remove('open')">Возможности</a>
+  <a href="#pricing" onclick="document.getElementById('mMenu').classList.remove('open')">Тарифы</a>
+  <a href="#faq" onclick="document.getElementById('mMenu').classList.remove('open')">Вопросы</a>
+  <a class="btn btn--glow" style="margin-top:8px;" href="https://vk.com/app54972547"><span class="shine"></span>✨ Создать фото бесплатно</a>
+</div>
+
+<!-- ===== HERO ===== -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <span class="eyebrow reveal" data-d="0">НейроФото · ИИ фотостудия · VK Mini App</span>
+        <h1 class="reveal" data-d="1">Глянцевая фотосессия и живые <em>видео 9:16</em> из одного селфи <span class="grad">за 15 секунд</span></h1>
+        <p class="lead reveal" data-d="2">Один обычный кадр превращается в журнальную съёмку уровня глянца: студийный свет 8K, благородная ретушь и образы, которые остаются с вами. Отправьте селфи — <b>всё остальное сделает студия</b>.</p>
+        <div class="hero-actions reveal" data-d="3">
+          <a class="btn btn--glow cta-btn" href="https://vk.com/app54972547"><span class="shine"></span>✨ Создать 1 фото бесплатно</a>
+          <a class="btn btn--ghost cta-btn" href="#styles">Смотреть стили</a>
+        </div>
+        <div class="hero-trust reveal" data-d="4">
+          <div class="trust-item"><span class="ti">✦</span> Первое фото — бесплатно</div>
+          <div class="trust-item"><span class="ti">✦</span> Оплата через ЮKassa, чек по 54-ФЗ</div>
+          <div class="trust-item"><span class="ti">✦</span> 100% черт лица</div>
+        </div>
+      </div>
+
+      <div class="showcase reveal" data-d="2">
+        <div class="ba-stand" id="baWrap">
+          <img class="ba-img ba-before-layer" src="webapp_assets/cover_1.jpg" alt="До — ваш обычный кадр"/>
+          <div class="ba-grain"></div>
+          <div class="ba-after" id="baAfter" style="clip-path:inset(0 50% 0 0)">
+            <img src="webapp_assets/cover_1.jpg" alt="После — журнальный образ"/>
+          </div>
+          <span class="ba-label ba-before">До</span>
+          <span class="ba-label ba-after-lb">После</span>
+          <div class="ba-handle" id="baHandle" style="left:50%"></div>
+          <div class="ba-caption"><span class="spark">✦</span> Та же девушка из селфи · без фотошопа</div>
+        </div>
+        <div class="frames-chip">
+          <div class="n" id="framesCounter">128&nbsp;540</div>
+          <div class="l" id="framesCounterLbl">кадров создано</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== Бегущая строка ===== -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track" id="mqTrack"></div>
+</div>
+
+<!-- ===== ПРЕИМУЩЕСТВА / Bento ===== -->
+<section id="advantages">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="eyebrow">Art Direction</span>
+      <h2>Студия в вашем кармане</h2>
+      <p>Четыре вещи, ради которых сделали НейроФото — и ради которых к нам возвращаются снова и снова.</p>
+    </div>
+    <div class="bento">
+      <div class="bento-card glass bento-card--large reveal">
+        <div class="b-media"><img loading="lazy" src="webapp_assets/cover_10.jpg" alt=""/></div>
+        <span class="b-badge">Объёмный свет</span>
+        <h3>Студийный свет 8K</h3>
+        <p>Многослойная световая схема уровня дорогих студий: мягкий ключевой свет, контровые блики и благородная ретушь кожи — без единого нажатия в фотошопе.</p>
+        <div class="bento-foot">✦ Проработанная текстура и глянцевый объём</div>
+      </div>
+      <div class="bento-card glass reveal">
+        <span class="b-badge">Верность</span>
+        <h3>100% черт лица</h3>
+        <p>Система сохраняет ваши черты, мимику и характер — на готовом кадре это по-прежнему вы.</p>
+        <div class="bento-foot">✦ Никаких «чужих лиц»</div>
+      </div>
+      <div class="bento-card glass reveal" data-d="1">
+        <span class="b-badge">Движение</span>
+        <h3>Живые видео 9:16</h3>
+        <p>Живые кадры в вертикальном формате — готовые для Клипов, Историй и Reels. Они двигаются, дышат и цепляют.</p>
+        <div class="bento-foot">✦ 3 ✦ за живое видео</div>
+      </div>
+      <div class="bento-card glass reveal" data-d="2">
+        <span class="b-badge">Скорость</span>
+        <h3>Готово за 15 секунд</h3>
+        <p>Отправьте селфи — и результат придёт почти мгновенно. Больше никаких дней ожидания у нейросетей.</p>
+        <div class="bento-foot">✦ Быстрее, чем подобрать фильтр</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== КАТАЛОГ СТИЛЕЙ ===== -->
+<section id="styles">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="eyebrow">The Catalog</span>
+      <h2>Журнальный лукбук стилей</h2>
+      <p>50+ образов на любой случай. Выберите настроение — остальное сделает студия.</p>
+    </div>
+    <div class="filters reveal" id="filters"></div>
+    <div class="catalog-grid" id="catalog"></div>
+  </div>
+</section>
+
+<!-- ===== ТАРИФЫ ===== -->
+<section id="pricing">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="eyebrow">Pricing</span>
+      <h2>Начните бесплатно — дальше по пакетам</h2>
+      <p>Первое фото — бесплатно (1 ✦). Дальше выбирайте пакет под себя. Оплата через ЮKassa, официальный электронный чек на каждую оплату.</p>
+    </div>
+    <div class="price-grid">
+      <div class="price-card glass reveal">
+        <div class="p-name">Пара + старт</div>
+        <div class="p-stars">6 ✦<small> пар/фото</small></div>
+        <div class="p-price">590 <span class="rub">₽</span></div>
+        <div class="p-per">≈ <b>98 ₽</b> за кадр</div>
+        <p class="p-feature">1 парное фото + 1 одиночное или 6 фото — идеальное начало, чтобы попробовать весь вкус студии.</p>
+        <a class="btn btn--ghost p-btn" href="https://vk.com/app54972547">Выбрать пакет <span class="shine"></span></a>
+      </div>
+      <div class="price-card glass reveal" data-d="1">
+        <div class="p-name">Живые видео 9:16</div>
+        <div class="p-stars">21 ✦<small> па</small></div>
+        <div class="p-price">690 <span class="rub">₽</span></div>
+        <div class="p-per">≈ <b>33 ₽</b> за кадр</div>
+        <p class="p-feature">Ровно 7 живых видео 9:16 (по 3 ✦) или 21 фото — максимум динамики для Клипов и Историй.</p>
+        <a class="btn btn--ghost p-btn" href="https://vk.com/app54972547">Выбрать пакет <span class="shine"></span></a>
+      </div>
+      <div class="price-card glass price-card--hot reveal" data-d="2">
+        <div class="p-flag">Выбор редакции</div>
+        <div class="p-name">Хит / 30 образов</div>
+        <div class="p-stars">30 ✦<small> па</small></div>
+        <div class="p-price">1 290 <span class="rub">₽</span></div>
+        <div class="p-per">≈ <b>43 ₽</b> за кадр</div>
+        <p class="p-feature">Самый выгодный пакет — 30 журнальных образов по лучшей цене за кадр. Один сет на любой день месяца.</p>
+        <a class="btn btn--glow p-btn" href="https://vk.com/app54972547">Выбрать пакет <span class="shine"></span></a>
+      </div>
+      <div class="price-card glass reveal" data-d="3">
+        <div class="p-name">Стандарт</div>
+        <div class="p-stars">20 ✦<small> па</small></div>
+        <div class="p-price">990 <span class="rub">₽</span></div>
+        <div class="p-per">≈ <b>50 ₽</b> за кадр</div>
+        <p class="p-feature">Удобный запас — 20 журнальных образов для целой серии съёмок: студия, вечер, видео и пары.</p>
+        <a class="btn btn--ghost p-btn" href="https://vk.com/app54972547">Выбрать пакет <span class="shine"></span></a>
+      </div>
+    </div>
+
+    <div class="guarantees" style="margin-top:56px;">
+      <div class="guarantee glass reveal">
+        <div class="g-ic">🧾</div>
+        <div><h4>Чек по 54-ФЗ</h4><p>На каждую оплату через ЮKassa формируется официальный электронный чек, который приходит мгновенно.</p></div>
+      </div>
+      <div class="guarantee glass reveal" data-d="1">
+        <div class="g-ic">🗑️</div>
+        <div><h4>Мгновенное удаление исходника</h4><p>Ваше селфи используется только для генерации и сразу удаляется. Исходное фото нигде не хранится.</p></div>
+      </div>
+      <div class="guarantee glass reveal" data-d="2">
+        <div class="g-ic">↩️</div>
+        <div><h4>Автовозврат ✦ при сбое</h4><p>Если нейросеть не смогла выдать результат, списанные ✦ автоматически возвращаются на баланс.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FAQ ===== -->
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="eyebrow">FAQ</span>
+      <h2>Частые вопросы</h2>
+    </div>
+    <div class="faq">
+      <div class="faq-item glass reveal">
+        <div class="faq-q">Что такое «✦» и сколько стоит одна генерация? <span class="chev">+</span></div>
+        <div class="faq-a"><p>«✦» — условная единица (звезда) внутри сервиса: 1 ✦ = 1 одиночное фото, 3 ✦ = живое видео 9:16, 5 ✦ = парное фото. Пакеты покупаются в рублях через ЮKassa, их стоимость фиксирована.</p></div>
+      </div>
+      <div class="faq-item glass reveal" data-d="1">
+        <div class="faq-q">Можно ли попробовать бесплатно? <span class="chev">+</span></div>
+        <div class="faq-a"><p>Да. При первом старте начисляется 1 бесплатная ✦ — это ровно одна бесплатная генерация. А за каждого приглашённого друга мы начисляем ещё +2 ✦.</p></div>
+      </div>
+      <div class="faq-item glass reveal" data-d="2">
+        <div class="faq-q">Какое качество итоговых фото и видео? <span class="chev">+</span></div>
+        <div class="faq-a"><p>Фото выходят в высоком 4K/8K-качестве, видео — вертикальный формат 9:16, готовый для Клипов и Историй. Свет и ретушь уровня глянцевых изданий.</p></div>
+      </div>
+      <div class="faq-item glass reveal" data-d="3">
+        <div class="faq-q">Есть ли парные фото (для двоих)? <span class="chev">+</span></div>
+        <div class="faq-a"><p>Да. Парные образы (пары, свидания, праздники вдвоём) доступны в каталоге: 1 парное фото стоит 5 ✦.</p></div>
+      </div>
+      <div class="faq-item glass reveal" data-d="4">
+        <div class="faq-q">Делаете ли вы живые видео 9:16? <span class="chev">+</span></div>
+        <div class="faq-a"><p>Да, доступны живые видео в вертикальном формате 9:16 — 3 ✦ за видео, готовые для Историй и коротких роликов.</p></div>
+      </div>
+      <div class="faq-item glass reveal" data-d="4">
+        <div class="faq-q">Как оплачиваются тарифы? <span class="chev">+</span></div>
+        <div class="faq-a"><p>Оплата в рублях РФ через платёжную платформу ЮKassa. На каждую оплату формируется официальный электронный чек (54-ФЗ).</p></div>
+      </div>
+      <div class="faq-item glass reveal" data-d="4">
+        <div class="faq-q">Что если нейросеть не сможет выдать результат? <span class="chev">+</span></div>
+        <div class="faq-a"><p>При техническом сбое, из-за которого результат не получен, списанные ✦ автоматически возвращаются на баланс. Ваше селфи при этом мгновенно удаляется.</p></div>
+      </div>
+    </div>
+    <div class="faq-support reveal">
+      <a class="btn btn--glow" href="https://vk.com/app54972547"><span class="shine"></span>💬 Не нашли ответ? Спросить в поддержке</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ФИНАЛЬНЫЙ CTA ===== -->
+<section>
+  <div class="wrap">
+    <div class="final-cta reveal">
+      <span class="eyebrow" style="position:relative;">Your Turn</span>
+      <h2>Ваш первый журнальный образ — бесплатно</h2>
+      <p>Пришлите одно селфи в НейроФото и получите глянцевый результат за 15 секунд. Один клик — и вы звезда кадра.</p>
+      <div class="cta-btns">
+        <a class="btn btn--glow" style="font-size:15px;padding:19px 34px;" href="https://vk.com/app54972547"><span class="shine"></span>✨ Создать 1 фото бесплатно</a>
+        <a class="btn btn--indigo" href="https://vk.com/app54972547"><span class="shine"></span>🎬 Живые видео 9:16</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ФУТЕР ===== -->
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <div class="logo"><span class="mark"></span> НейроФото</div>
+        <p>Онлайн-сервис НейроФото: ИИ фотостудия — ИИ-фотостудия: глянцевые фотосессии и живые видео 9:16 из одного вашего селфи за 15 секунд.</p>
+        <a class="btn btn--glow" style="margin-top:22px;" href="https://vk.com/app54972547">✨ Открыть фотостудию</a>
+      </div>
+      <div class="foot-links">
+        <div class="foot-col">
+          <h4>Сервис</h4>
+          <a href="https://vk.com/app54972547">НейроФото во ВКонтакте</a>
+          <a href="#styles">Каталог стилей</a>
+          <a href="#pricing">Тарифы</a>
+        </div>
+        <div class="foot-col">
+          <h4>Связь</h4>
+          <a href="https://vk.com/app54972547">Поддержка во ВКонтакте</a>
+        </div>
+        <div class="foot-col">
+          <h4>Оплата</h4>
+          <span class="pay-line">Через ЮKassa</span>
+          <span class="pay-line">Электронный чек по 54-ФЗ на каждую оплату</span>
+        </div>
+        <div class="foot-col">
+          <h4>Документы</h4>
+          <a data-modal="oferta">Публичная оферта</a>
+          <a data-modal="privacy">Политика персональных данных</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Онлайн-сервис НейроФото: ИИ фотостудия · Оплата через ЮKassa · Официальный электронный чек на каждую оплату.</span>
+      <span>Сделано с ✦ в России</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ===== Плавающие кнопки ===== -->
+<div class="float">
+  <a class="chat-btn" href="https://vk.com/app54972547" aria-label="Поддержка во ВКонтакте"><span class="pulse"></span><span style="position:relative;">💬</span></a>
+</div>
+
+<!-- ===== Модалка образа ===== -->
+<div class="modal" id="styleModal">
+  <div class="modal-box">
+    <button class="modal-close" data-close>&times;</button>
+    <div class="modal-visual"><img id="modalImg" src="" alt="Образ"/></div>
+    <div class="modal-info">
+      <span class="eyebrow" id="modalCat">Look 01</span>
+      <h3 id="modalName">Образ</h3>
+      <p>Хотите так же? Этот образ из лукбука можно примерить на своём фото всего за 15 секунд — бесплатно, первое фото.</p>
+      <div class="modal-actions">
+        <a class="btn btn--glow" id="modalBtn" href="https://vk.com/app54972547"><span class="shine"></span>✨ Примерить образ в ВК</a>
+        <a class="btn btn--indigo" href="https://vk.com/app54972547"><span class="shine"></span>🎬 Живые видео 9:16</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Модалки документов ===== -->
+<div class="modal" id="legalModal">
+  <div class="modal-box modal-legal">
+    <button class="modal-close" data-close>&times;</button>
+    <div class="legal-in" id="legalContent"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  /* ===== Появления при скролле ===== */
+  if(!('IntersectionObserver' in window)){
+    document.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, {threshold:.1});
+    document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+  }
+
+  var BOT = 'https://vk.com/app54972547';
+
+  /* ===== Бегущая строка ===== */
+  (function(){
+    var tags = ['Студийный свет 8K','Живые видео 9:16','100% черт лица','Глянцевая фотосессия','Парные кадры','Готово за 15 секунд','Без фотошопа','Оплата через ЮKassa'];
+    var h='';
+    for(var i=0;i<3;i++){
+      h += '<div class="mq-item">'+tags.join('<span class="m-dot"></span>')+'</div>';
+    }
+    document.getElementById('mqTrack').innerHTML = h;
+  })();
+
+  /* ===== Живой счётчик кадров ===== */
+  (function(){
+    var el = document.getElementById('framesCounter');
+    var base = 128540;
+    var cur = base;
+    function fmt(n){ return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,'&nbsp;'); }
+    el.innerHTML = fmt(base);
+    setInterval(function(){
+      cur += Math.floor(Math.random()*3)+1;
+      el.innerHTML = fmt(cur);
+    }, 2600);
+  })();
+
+  /* ===== Данные каталога (реальные файлы из webapp_assets/) ===== */
+  var CATS = [
+    {id:'all', label:'Топ тренды'},
+    {id:'gloss', label:'Журнальный глянец'},
+    {id:'lux', label:'Бизнес и люкс'},
+    {id:'winter', label:'Зимняя сказка'},
+    {id:'pair', label:'Парные кадры'},
+    {id:'video', label:'Видео 9:16'}
+  ];
+  var ITEMS = [
+    {img:'webapp_assets/cover_10.jpg', name:'Зимняя сказка', cat:'winter', tags:['all','winter','video'], id:'10'},
+    {img:'webapp_assets/cover_1.jpg',  name:'Люкс на яхте', cat:'lux', tags:['all','lux','video'], id:'1'},
+    {img:'webapp_assets/cover_4.jpg',  name:'Зимний вечер вдвоём', cat:'pair', tags:['all','pair','winter'], id:'4'},
+    {img:'webapp_assets/cover_7.jpg',  name:'Неон G-Class', cat:'lux', tags:['all','lux','gloss'], id:'7'},
+    {img:'webapp_assets/cover_3.jpg',  name:'Утро в Париже', cat:'gloss', tags:['all','gloss'], id:'3'},
+    {img:'webapp_assets/cover_5.jpg',  name:'Закат у моря', cat:'pair', tags:['all','pair'], id:'5'},
+    {img:'webapp_assets/cover_2.jpg',  name:'Неоновая ночь', cat:'gloss', tags:['all','gloss','video'], id:'2'},
+    {img:'webapp_assets/cover_8.jpg',  name:'Праздник с огнями', cat:'gloss', tags:['all','gloss'], id:'8'},
+    {img:'webapp_assets/cover_9.jpg',  name:'Деловой портрет', cat:'lux', tags:['all','lux'], id:'9'},
+    {img:'webapp_assets/cover_22.jpg', name:'Гламурная студия с шарами', cat:'gloss', tags:['all','gloss','video'], id:'22'},
+    {img:'webapp_assets/cover_6.jpg',  name:'Закат у спорткара', cat:'lux', tags:['all','lux','gloss'], id:'6'},
+    {img:'webapp_assets/cover_20.jpg', name:'Вечерний глянец', cat:'gloss', tags:['all','gloss'], id:'20'},
+    {img:'webapp_assets/cover_19.jpg', name:'Люкс на закате', cat:'lux', tags:['all','lux'], id:'19'},
+    {img:'webapp_assets/cover_21.jpg', name:'День рождения', cat:'gloss', tags:['all','gloss'], id:'21'},
+    {img:'webapp_assets/cover_23.jpg', name:'Бизнес-леди', cat:'lux', tags:['all','lux'], id:'23'},
+    {img:'webapp_assets/cover_24.jpg', name:'Классика', cat:'lux', tags:['all','lux','gloss'], id:'24'},
+    {img:'webapp_assets/cover_25.jpg', name:'Смелый вечер', cat:'gloss', tags:['all','gloss','video'], id:'25'},
+    {img:'webapp_assets/cover_26.jpg', name:'Зимнее сияние', cat:'winter', tags:['all','winter'], id:'26'},
+    {img:'webapp_assets/cover_0.jpg',  name:'Тёплый образ', cat:'gloss', tags:['all','gloss'], id:'0'},
+    {img:'webapp_assets/trend_covers/trend_2.jpg', name:'Вечерний глянец', cat:'gloss', tags:['all','gloss','video'], id:'trend_2'},
+    {img:'webapp_assets/trend_covers/trend_4.jpg', name:'Примадонна', cat:'gloss', tags:['all','gloss'], id:'trend_4'},
+    {img:'webapp_assets/trend_covers/trend_3.jpg', name:'Зимний Джентльмен', cat:'winter', tags:['all','winter'], id:'trend_3'}
+  ];
+  var VIDEO_IDS = ['10','1','2','22','25','trend_2'];
+
+  /* ===== Фильтры ===== */
+  var filtersEl = document.getElementById('filters');
+  var activeCat = 'all';
+  CATS.forEach(function(c){
+    var b = document.createElement('button');
+    b.className = 'filter-btn' + (c.id==='all'?' active':'');
+    b.textContent = c.label;
+    b.dataset.cat = c.id;
+    b.addEventListener('click', function(){
+      activeCat = c.id;
+      document.querySelectorAll('.filter-btn').forEach(function(x){ x.classList.remove('active'); });
+      b.classList.add('active');
+      render();
+    });
+    filtersEl.appendChild(b);
+  });
+
+  /* ===== Рендер каталога ===== */
+  var catalog = document.getElementById('catalog');
+  function render(){
+    catalog.innerHTML = '';
+    var list = ITEMS.filter(function(it){
+      return activeCat==='all' || it.tags.indexOf(activeCat)!==-1;
+    });
+    list.forEach(function(it){
+      var card = document.createElement('a');
+      card.className = 'style-card reveal';
+      card.href = 'javascript:void(0)';
+      card.tabIndex = 0;
+      var isVideo = VIDEO_IDS.indexOf(it.id)!==-1;
+      card.innerHTML =
+        '<div class="style-media">' +
+        '<img loading="lazy" src="'+it.img+'" alt="'+it.name+'"/>' +
+        '<span class="style-tag">'+it.cat.toUpperCase()+'</span>' +
+        (isVideo ? '<span class="style-video-tag">▶ 9:16</span>' : '') +
+        '<div class="style-body">' +
+        '<span class="style-name">'+it.name+'</span>' +
+        '<span class="style-cta">Примерить образ в ВК ✦</span>' +
+        '</div></div>';
+      card.addEventListener('click', function(ev){ ev.preventDefault(); openStyle(it); });
+      card.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openStyle(it); } });
+      catalog.appendChild(card);
+      setTimeout(function(){ card.classList.add('in'); }, 30);
+    });
+    /* 3D-наклон карточек */
+    var cards = catalog.querySelectorAll('.style-card');
+    cards.forEach(function(c){
+      if(window.matchMedia('(hover:hover)').matches){
+        c.addEventListener('mousemove', function(e){
+          var r = c.getBoundingClientRect();
+          var x = (e.clientX - r.left) / r.width - .5;
+          var y = (e.clientY - r.top) / r.height - .5;
+          c.style.transform = 'perspective(900px) rotateY(' + (x*10) + 'deg) rotateX(' + (-y*10) + 'deg) translateY(-6px)';
+        });
+        c.addEventListener('mouseleave', function(){ c.style.transform = ''; });
+      }
+    });
+  }
+
+  /* ===== Модалка образа ===== */
+  var styleModal = document.getElementById('styleModal');
+  function openStyle(it){
+    document.getElementById('modalImg').src = it.img;
+    document.getElementById('modalImg').alt = it.name;
+    document.getElementById('modalCat').textContent = it.cat.toUpperCase();
+    document.getElementById('modalName').textContent = it.name;
+    document.getElementById('modalBtn').href = BOT + '?start=style_' + it.id;
+    styleModal.classList.add('open');
+    document.body.style.overflow='hidden';
+  }
+  function closeModal(){
+    styleModal.classList.remove('open');
+    legalModal.classList.remove('open');
+    document.body.style.overflow='';
+  }
+  styleModal.addEventListener('click', function(e){ if(e.target===styleModal) closeModal(); });
+
+  /* ===== Документы ===== */
+  var legalModal = document.getElementById('legalModal');
+  var legalContent = document.getElementById('legalContent');
+  var DOCS = {
+    oferta: {
+      title:'Публичная оферта',
+      html:
+        '<h4>1. Общие положения</h4><p>Настоящий документ является публичной офертой (ст. 437 ГК РФ) и определяет условия предоставления услуг ИИ-фотостудии НейроФото: ИИ фотостудия (далее — «Сервис»). Акцепт оферты означает полное и безоговорочное согласие с её условиями.</p>' +
+        '<h4>2. Предмет договора</h4><p>Сервис предоставляет Пользователю возможность с помощью нейросети преображать загружаемые фотографии и создавать изображения и видео (результаты фотосессий) на основе выбранных образов.</p>' +
+        '<h4>3. Тарифы и порядок оплаты</h4><p>Оплата в рублях РФ, в том числе через платёжную платформу ЮKassa. Стоимость пакетов («✦» — условная единица — звезда): 6 ✦ — 590 ₽ (Пара + старт); 21 ✦ — 690 ₽ (Живые видео 9:16); 20 ✦ — 990 ₽ (Стандарт); 30 ✦ — 1 290 ₽ (Хит / 30 образов — самый выгодный). Списание: 1 ✦ — одиночное фото, 3 ✦ — живое видео 9:16, 5 ✦ — парное фото. Оплаченные ✦ не имеют денежного эквивалента.</p>' +
+        '<h4>4. Услуги оказываются самозанятым</h4><p>Услуги по настоящей оферте оказываются Исполнителем, являющимся плательщиком налога на профессиональный доход (НПД) — самозанятым, что подтверждается формированием официального чека по НПД на каждую оплату.</p>' +
+        '<h4>5. Автовозврат условных единиц</h4><p>При техническом сбое нейросети, приведшем к невозможности выдать результат, списанные ✦ автоматически возвращаются на баланс. Оплаченные денежные средства не возвращаются после оказания услуг.</p>' +
+        '<h4>6. Права на результаты</h4><p>Пользователь вправе использовать полученные результаты для личных некоммерческих целей. Запрещено использование результатов с нарушением законодательства РФ, в том числе для создания изображений, порочащих честь и достоинство третьих лиц.</p>' +
+        '<h4>7. Заключительные положения</h4><p>По вопросам, не урегулированным настоящей офертой, применяется законодательство Российской Федерации. Сервис вправе изменять условия оферты, уведомляя Пользователей через бот.</p>'
+    },
+    privacy: {
+      title:'Политика обработки персональных данных',
+      html:
+        '<h4>1. Общие положения</h4><p>Настоящая Политика определяет порядок обработки персональных данных (далее — «ПДн») пользователей ИИ-фотостудии НейроФото: ИИ фотостудия в соответствии с Федеральным законом № 152-ФЗ «О персональных данных».</p>' +
+        '<h4>2. Состав обрабатываемых данных</h4><p>Обрабатываются: имя и идентификатор аккаунта во ВКонтакте, имя пользователя (username), загружаемые пользователем фотографии, а также данные об оплатах.</p>' +
+        '<h4>3. Цели обработки</h4><p>ПДн обрабатываются для предоставления услуг сервиса: создания и передачи результатов фотосессий, учёта баланса ✦, обработки платежей через ЮKassa и связи с пользователем.</p>' +
+        '<h4>4. Правовые основания</h4><p>Обработка осуществляется на основании согласия пользователя и договора (оферты), стороной которого является пользователь.</p>' +
+        '<h4>5. Хранение и удаление</h4><p>Исходные фотографии используются только для генерации результата и мгновенно удаляются по завершении обработки. Иные данные хранятся с применением необходимых технических и организационных мер защиты.</p>' +
+        '<h4>6. Права пользователя</h4><p>Пользователь вправе запросить информацию об обработке, а также требовать уточнения или удаления своих данных, обратившись через бот.</p>' +
+        '<h4>7. Заключительные положения</h4><p>Политика может быть изменена при изменении законодательства или порядка работы сервиса. Актуальная редакция всегда доступна по этой ссылке.</p>'
+    }
+  };
+  document.querySelectorAll('[data-modal]').forEach(function(link){
+    link.addEventListener('click', function(){
+      var d = DOCS[link.dataset.modal];
+      if(!d) return;
+      legalContent.innerHTML = '<h3>'+d.title+'</h3>'+d.html;
+      legalModal.classList.add('open');
+      document.body.style.overflow='hidden';
+    });
+  });
+  legalModal.addEventListener('click', function(e){ if(e.target===legalModal) closeModal(); });
+  document.querySelectorAll('[data-close]').forEach(function(btn){
+    btn.addEventListener('click', closeModal);
+  });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeModal(); });
+
+  /* ===== FAQ аккордеон ===== */
+  document.querySelectorAll('.faq-item').forEach(function(item){
+    item.querySelector('.faq-q').addEventListener('click', function(){
+      var open = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(function(x){ x.classList.remove('open'); });
+      if(!open) item.classList.add('open');
+    });
+  });
+
+  /* ===== Слайдер До / После ===== */
+  var wrap = document.getElementById('baWrap');
+  var after = document.getElementById('baAfter');
+  var handle = document.getElementById('baHandle');
+  var W = 50, dragging = false;
+  function setPos(x){
+    var r = wrap.getBoundingClientRect();
+    if(!r.width) return;
+    var p = (x - r.left) / r.width;
+    p = Math.max(0, Math.min(1, p));
+    W = p * 100;
+    after.style.clipPath = 'inset(0 ' + (100 - W) + '% 0 0)';
+    handle.style.left = W + '%';
+  }
+  function down(ev){
+    dragging = true;
+    var clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+    setPos(clientX);
+    if(ev.cancelable) ev.preventDefault();
+  }
+  function move(ev){
+    if(!dragging) return;
+    var clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+    setPos(clientX);
+    if(ev.cancelable) ev.preventDefault();
+  }
+  function up(){ dragging = false; }
+  wrap.addEventListener('mousedown', down);
+  document.addEventListener('mousemove', move);
+  document.addEventListener('mouseup', up);
+  wrap.addEventListener('touchstart', down, {passive:false});
+  wrap.addEventListener('touchmove', move, {passive:false});
+  wrap.addEventListener('touchend', up);
+  var wr = wrap.getBoundingClientRect();
+  setPos(wr.left + wr.width/2);
+
+  /* ===== Первичный рендер ===== */
+  render();
+})();
+</script>
+</body>
+</html>

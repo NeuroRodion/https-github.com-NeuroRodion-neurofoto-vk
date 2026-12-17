@@ -1,0 +1,347 @@
+# -*- coding: utf-8 -*-
+"""Бот сообщества ВКонтакте «НейроФото: ИИ фотостудия».
+
+Работает через Long Poll API сообщества (библиотека vk-api). Токен читается из
+VK_GROUP_TOKEN, либо стандартных BOT_TOKEN / VK_TOKEN. Обрабатывает входящие
+сообщения группы:
+- кнопки: «✨ Открыть фотостудию», «📸 Создать фото по селфи», «💰 Купить ✦»,
+  «🎁 Мой баланс»;
+- при отправке селфи в чат — запускает генерацию через polza_core со списанием 1 ✦
+  и отправляет готовое фото обратно (с возвратом 1 ✦ при ошибке API).
+Запускается в фоне из main.py (Long Poll цикл).
+"""
+import asyncio
+import json
+import logging
+import os
+import time
+
+import httpx
+
+import db_core as db
+import polza_core
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+logger = logging.getLogger("neuralphoto.vkbot")
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except Exception:
+    pass
+
+token = (os.getenv("VK_GROUP_TOKEN")
+         or os.getenv("VK_TOKEN")
+         or os.getenv("BOT_TOKEN")
+         or "").strip()
+
+VK_APP_URL = os.getenv("VK_APP_URL", "https://vk.com/app54972547").strip()
+
+_API = "https://api.vk.com/method/"
+
+
+def _vk_call(method: str, params: dict, timeout: float = 20.0) -> dict:
+    """Выполняет вызов VK API; возвращает dict (response) либо {} при ошибке."""
+    params = dict(params)
+    params["access_token"] = token
+    params["v"] = "5.199"
+    try:
+        with httpx.Client(timeout=timeout) as c:
+            r = c.post(_API + method, data=params)
+            j = r.json()
+        if "error" in j:
+            logger.error("VK API %s error: %s", method, j["error"])
+            return {}
+        return j.get("response", {})
+    except Exception as exc:
+        logger.error("VK API %s exception: %s", method, exc)
+        return {}
+
+
+def _get_long_poll_server() -> dict:
+    """Получает Long Poll сервер группы (key, server, ts)."""
+    group_id = _resolve_group_id()
+    if not group_id:
+        logger.error("groups.getLongPollServer: group_id не определён "
+                     "(задайте VK_GROUP_ID или получите его через groups.getById)")
+        return {}
+    return _vk_call("groups.getLongPollServer", {"group_id": group_id})
+
+
+def _resolve_group_id() -> str:
+    """Определяет id группы: из VK_GROUP_ID либо через groups.getById."""
+    env_id = os.getenv("VK_GROUP_ID") or ""
+    if env_id.strip():
+        return env_id.strip()
+    return _get_group_id()
+
+
+def _get_group_id() -> str:
+    resp = _vk_call("groups.getById", {"fields": "screen_name"})
+    if resp:
+        items = resp.get("items") or []
+        if items:
+            return str(items[0].get("id") or "")
+    return ""
+
+
+def _send_message(user_id: int, text: str, keyboard=None) -> None:
+    """Отправляет сообщение пользователю c (опционально) клавиатурой."""
+    try:
+        params = {"user_id": user_id, "message": text, "random_id": int(time.time() * 1000)}
+        if keyboard:
+            params["keyboard"] = json.dumps(keyboard if isinstance(keyboard, dict) else
+                                            {"one_time": False, "buttons": keyboard},
+                                            ensure_ascii=False)
+        _vk_call("messages.send", params)
+    except Exception as exc:
+        logger.error("messages.send failed for user %s: %s", user_id, exc)
+        print(f"[VK_BOT] messages.send error for {user_id}: {exc}", flush=True)
+        logger.exception("messages.send for user %s", user_id)
+
+
+def _build_keyboard() -> list:
+    """Клавиатура кнопок сообщества. Каждая строка — list кнопок."""
+    kb = {}
+    try:
+        kb = {
+            "one_time": False,
+            "buttons": [
+                [{"action": {"type": "open_link", "link": VK_APP_URL, "label": "✨ Открыть фотостудию"}}],
+                [{"action": {"type": "text", "label": "📸 Создать фото по селфи", "payload": json.dumps({"cmd": "selphy"})}}],
+                [{"action": {"type": "text", "label": "💰 Купить ✦", "payload": json.dumps({"cmd": "buy"})}},
+                 {"action": {"type": "text", "label": "🎁 Мой баланс", "payload": json.dumps({"cmd": "balance"})}}],
+            ],
+        }
+        # open_app требует корректной настройки — подстраховка текстовой кнопкой.
+    except Exception:
+        pass
+    return kb
+
+
+def _short_keyboard() -> list:
+    return [
+        [{"action": {"type": "text", "label": "📸 Создать фото по селфи", "payload": json.dumps({"cmd": "selphy"})}},
+         {"action": {"type": "text", "label": "🎁 Мой баланс", "payload": json.dumps({"cmd": "balance"})}}],
+        [{"action": {"type": "text", "label": "💰 Купить ✦", "payload": json.dumps({"cmd": "buy"})}}],
+    ]
+
+
+def _parse_payload(obj) -> str:
+    try:
+        p = (obj.get("payload") or "")
+        if p:
+            return (json.loads(p) or {}).get("cmd", "")
+    except Exception:
+        pass
+    return ""
+
+
+def _handle_message(event):
+    """Обрабатывает одно входящее сообщение чата сообщества."""
+    message = event.get("message", {}) or {}
+    user_id = message.get("from_id", 0)
+    if not user_id or user_id >= 0:
+        return
+    user_id = abs(int(user_id))
+    text = (message.get("text") or "").strip()
+    print(f"[VK_BOT] Incoming message from {user_id}: {text}", flush=True)
+    cmd = _parse_payload(message)
+    attachments = message.get("attachments") or []
+    has_photo = any(a.get("type") == "photo" for a in attachments)
+
+    if cmd == "selphy" or (text and ("селфи" in text.lower() or "фото" in text.lower())):
+        if not has_photo:
+            _send_message(user_id, "📸 Пришлите ваше селфи или фото в этот чат — я создам журнальный образ "
+                                   "(спишется 1 ✦).", keyboard=_build_keyboard())
+            return
+        _handle_selfie(user_id, attachments)
+        return
+
+    if cmd == "buy" or (text and ("куп" in text.lower() or "тариф" in text.lower() or "цена" in text.lower())):
+        _send_message(user_id,
+                      "💰 Пакеты ✦:\n• 💑 Пара + старт 6 ✦ — 590 ₽\n• 🎬 Живые видео 9:16 21 ✦ — 690 ₽\n"
+                      "• ✨ Стандарт 20 ✦ — 990 ₽\n• 🔥 Хит / 30 образов 30 ✦ — 1 290 ₽\n\n"
+                      "Оплата через ЮKassa. Откройте фотостудию по кнопке →",
+                      keyboard=_build_keyboard())
+        return
+
+    if cmd == "balance" or (text and "баланс" in text.lower()):
+        u = db.get_user_by_id(user_id) or {}
+        gens = int(u.get("gens_left") if u.get("gens_left") is not None else 1)
+        _send_message(user_id, f"🎁 Ваш баланс: **{gens} ✦**", keyboard=_build_keyboard())
+        return
+
+    if text and text.strip().lower() in ("старт", "start", "меню", "привет", "здравствуй", "hi", "hello"):
+        _send_message(user_id,
+                      "✨ Привет! Это ИИ-фотостудия «НейроФото». Создавайте глянцевые образы из "
+                      "вашего селфи и живые видео 9:16.\n\nОткройте приложение или пришлите селфи прямо сюда.",
+                      keyboard=_build_keyboard())
+        return
+
+    # Если пришло фото без явной команды — запускаем генерацию.
+    if has_photo and not text:
+        _handle_selfie(user_id, attachments)
+        return
+
+    _send_message(user_id,
+                  "Я — ИИ-фотостудия в ВКонтакте.\n\n• 📸 Пришлите селфи — создам образ (1 ✦)\n"
+                  "• 💰 Купить ✦ — тарифы и оплата\n• 🎁 Мой баланс — остаток ✦\n\n"
+                  "Полная фотостудия — во вкладке приложения.",
+                  keyboard=_build_keyboard())
+
+
+def _get_photo_url(attachments) -> str | None:
+    """Возвращает URL наибольшего фото из вложения."""
+    for a in attachments:
+        if a.get("type") == "photo":
+            sizes = a.get("photo", {}).get("sizes") or []
+            if sizes:
+                best = max(sizes, key=lambda s: s.get("width", 0) * s.get("height", 0))
+                return best.get("url")
+    return None
+
+
+def _handle_selfie(user_id: int, attachments):
+    """Генерирует образ по селфи: списание 1 ✦ → Polza → отправка фото обратно."""
+    url = _get_photo_url(attachments)
+    if not url:
+        _send_message(user_id, "Не удалось получить фото. Попробуйте прислать его ещё раз.")
+        return
+    # Проверка баланса
+    user = db.get_or_create_user(user_id)
+    gens = int(user.get("gens_left") if user.get("gens_left") is not None else 0)
+    if gens < 1 and not db.is_admin(user_id):
+        _send_message(user_id, "⚠️ Недостаточно ✦ на балансе. Приобретите пакет по кнопке «💰 Купить ✦».",
+                      keyboard=_short_keyboard())
+        return
+    # Списание 1 ✦
+    new_gens = db.spend_gen(user_id)
+    if new_gens <= 0 and not db.is_admin(user_id):
+        _send_message(user_id, "⚠️ Недостаточно ✦. Приобретите пакет по кнопке «💰 Купить ✦».",
+                      keyboard=_short_keyboard())
+        return
+    _send_message(user_id, f"🎨 Получил ваше селфи! Генерю журнальный образ (~15 сек)... "
+                           f"(списано 1 ✦, остаток {new_gens} ✦)", keyboard=_short_keyboard())
+
+    async def _generate():
+        """Скачивает фото и запускает генерацию идеального образа."""
+        try:
+            async with httpx.AsyncClient(timeout=60.0, follow_redirects=True) as client:
+                r = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+                if r.status_code != 200 or len(r.content) < 1000:
+                    _refund_and_error(user_id)
+                    return
+                photo_bytes = r.content
+            img = await polza_core.style_user_photo(
+                photo_bytes, "studio glamour editorial portrait, journal cover, photorealistic")
+            if img:
+                _upload_and_send_photo(user_id, img)
+            else:
+                _refund_and_error(user_id)
+        except Exception as exc:
+            logger.exception("selphy generation")
+            _refund_and_error(user_id)
+
+    asyncio.create_task(_generate())
+
+
+def _refund_and_error(user_id: int):
+    """Возвращает 1 ✦ и сообщает об ошибке при сбое API/генерации."""
+    db.refund_coin(user_id)
+    _send_message(user_id, "⚠️ Произошёл сбой нейросети. Списанная 1 ✦ возвращена на ваш баланс. "
+                           "Попробуйте позже.", keyboard=_short_keyboard())
+
+
+def _upload_and_send_photo(user_id: int, photo_bytes: bytes):
+    """Загружает сгенерированное фото в VK и отправляет пользователю."""
+    try:
+        server = _vk_call("photos.getMessagesUploadServer", {"peer_id": user_id})
+        if not server or not server.get("upload_url"):
+            _refund_and_error(user_id)
+            return
+        upload_url = server["upload_url"]
+        with httpx.Client(timeout=60.0) as c:
+            up = c.post(upload_url, files={"photo": ("result.jpg", photo_bytes, "image/jpeg")}).json()
+        if not up.get("photo") or not up.get("server") or not up.get("hash"):
+            _refund_and_error(user_id)
+            return
+        saved = _vk_call("photos.saveMessagesPhoto", {
+            "photo": up["photo"], "server": up["server"], "hash": up["hash"]})
+        if not saved:
+            _refund_and_error(user_id)
+            return
+        item = saved[0]
+        photo_attach = f"photo{item.get('owner_id')}_{item.get('id')}"
+        # Отправляем с вложением
+        _vk_call("messages.send", {"user_id": user_id, "attachment": photo_attach,
+                                   "message": "✨ Ваш образ готов! Откройте фотостудию для большего.",
+                                   "random_id": int(time.time() * 1000)})
+        u = db.get_user_by_id(user_id) or {}
+        gens = int(u.get("gens_left") if u.get("gens_left") is not None else 0)
+        if gens == 0:
+            _send_message(user_id, "✨ Вы использовали последнюю ✦. Приобретите пакет, чтобы продолжить.",
+                          keyboard=_short_keyboard())
+    except Exception as exc:
+        logger.exception("upload photo")
+        _refund_and_error(user_id)
+
+
+async def _run_long_poll():
+    """Основной цикл Long Poll: получает события сообщений группы."""
+    try:
+        group_id = _get_group_id()
+    except Exception as exc:
+        logger.exception("get group_id")
+        group_id = ""
+    print(f"[VK_BOT] Token loaded: len={len(token)}, group_id={group_id}", flush=True)
+    logger.info("Long Poll стартован для group_id=%s", group_id)
+    ts = None
+    while True:
+        try:
+            lp = _get_long_poll_server()
+            if not lp or not lp.get("server"):
+                await asyncio.sleep(10)
+                continue
+            server = lp["server"]
+            key = lp["key"]
+            if not ts:
+                ts = lp["ts"]
+            params = {"act": "a_check", "key": key, "ts": ts, "wait": 25}
+            async with httpx.AsyncClient(timeout=35) as c:
+                r = await c.post(server if server.startswith("http") else "https://" + server, data=params)
+                data = r.json()
+            if "failed" in data:
+                if data["failed"] in (1, 2, 3):
+                    ts = None
+                await asyncio.sleep(1)
+                continue
+            ts = data.get("ts", ts)
+            for update in data.get("updates", []):
+                if update.get("type") == "message_new":
+                    # Обрабатываем в фоне, чтобы не блокировать цикл.
+                    try:
+                        _handle_message(update)
+                    except Exception as exc:
+                        logger.error("handle message exception: %s", exc)
+                        logger.exception("handle message update")
+                        print(f"[VK_BOT] handle message error: {exc}", flush=True)
+        except asyncio.CancelledError:
+            logger.info("Long Poll остановлен")
+            break
+        except Exception as exc:
+            logger.error("Long Poll exception: %s", exc)
+            print(f"[VK_BOT] Long Poll exception: {exc}", flush=True)
+            logger.exception("Long Poll cycle")
+            await asyncio.sleep(5)
+    # Оставляем цикл живым при закрытии main.py.
+
+async def run_forever():
+    await _run_long_poll()
+
+
+if __name__ == "__main__":
+    if not token:
+        raise SystemExit("VK_GROUP_TOKEN / BOT_TOKEN / VK_TOKEN не задан")
+    db.init_db()
+    asyncio.run(run_forever())

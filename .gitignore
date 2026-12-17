@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Env / secrets
+.env
+*.env.local
+
+# База данных
+*.db
+*.db-wal
+*.db-shm
+
+# Результаты генерации
+webapp_assets/results/
+
+# OS
+.DS_Store
+Thumbs.db
