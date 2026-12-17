@@ -969,7 +969,10 @@ function haptic(kind){ vibrateApp(kind||'light'); }
 /* ===== Стартовая заставка: сверхбыстрая (~300 мс) с плавным исчезновением 0.2s ===== */
 (function(){
   try{ if(navigator.vibrate) navigator.vibrate(20); }catch(e){}
-  function hideSplash(){
+  var splashHidden=false;
+  function hideSplash(removeNow){
+    if(splashHidden) return;
+    splashHidden=true;
     var splash=document.getElementById('splashScreen');
     if(splash){
       splash.classList.add('hide');
@@ -985,6 +988,14 @@ function haptic(kind){ vibrateApp(kind||'light'); }
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', finishHide);
   else finishHide();
+  /* Гарантированное принудительное скрытие заставки НЕ ПОЗЖЕ чем через 800 мс после
+     DOMContentLoaded — даже если fetch('/api/init'), шрифты или картинки ещё не ответили.
+     Один из таймеров (быстрый ~300 мс или жёсткий 800 мс) обязательно сработает. */
+  function forceHideByDOMReady(){
+    setTimeout(hideSplash, 800);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', forceHideByDOMReady);
+  else setTimeout(hideSplash, 800);
 })();
 
 var init = {};
@@ -2715,14 +2726,20 @@ function ensureRender(){
 }
 function loadStyleCounters(){
   try{
-    fetch('/api/webapp_init',{method:'POST',headers:tgJsonHeaders(),body:JSON.stringify({user_id:uidNum()})})
-      .then(function(r){return r.json().catch(function(){return{};});})
+    /* Оборачиваем сетевой init-запрос в try/catch с тайм-аутом (AbortController на
+       4000 мс), чтобы ни одна сетевая или JS-ошибка не блокировала отрисовку карточек
+       образов и кнопок. */
+    var ctrl = new AbortController();
+    var timer = setTimeout(function(){ ctrl.abort(); }, 4000);
+    fetch('/api/webapp_init',{method:'POST',headers:tgJsonHeaders(),body:JSON.stringify({user_id:uidNum()}), signal:ctrl.signal})
+      .then(function(r){ return r.json().catch(function(){return{};}); })
       .then(function(j){
+        clearTimeout(timer);
         if(j && j.style_counters){ styleCounters = j.style_counters || {}; }
         // Обновляем карточки каталога реальными честными счётчиками, как только они пришли.
         var g=document.getElementById('trendGrid');
         if(g && g.childNodes.length) renderGrid();
-      }).catch(function(){});
+      }).catch(function(){ clearTimeout(timer); });
   }catch(e){}
 }
 function startApp(){
