@@ -774,40 +774,6 @@
   </div>
 </div>
 
-<!-- Модалка поддержки -->
-<div class="modal" id="supportModal">
-  <div class="sheet">
-    <span class="backlink" onclick="document.getElementById('supportModal').classList.remove('open')">← Назад</span>
-    <div class="h2" style="margin-top:0;">Поддержка</div>
-    <div class="subtitle">Выберите, чем можем помочь.</div>
-    <div class="row" onclick="openOwnerSupport()"><div class="icbox">❓</div><div class="mt"><div class="t">Частые вопросы</div><div class="d">Бесплатный старт, официальный чек, автовозврат ✦</div></div><div class="arr">›</div></div>
-    <div class="row" onclick="openOwnerSupport()"><div class="icbox">✍️</div><div class="mt"><div class="t">Написать обращение (Тикет)</div><div class="d">Мы оформим и передадим владельцу</div></div><div class="arr">›</div></div>
-    <div class="row" onclick="openOwnerSupport()"><div class="icbox">✈️</div><div class="mt"><div class="t">Написать оператору в личку</div><div class="d">Поддержка во ВКонтакте</div></div><div class="arr">›</div></div>
-    <div class="subtitle" style="margin-top:12px;">Или напишите владельцу:</div>
-    <button class="big" style="background:#1c3a70;" onclick="openOwnerSupport()">Открыть поддержку</button>
-  </div>
-</div>
-
-<!-- Модалка частых вопросов -->
-<div class="modal" id="supportFaqModal">
-  <div class="sheet">
-    <span class="backlink" onclick="document.getElementById('supportFaqModal').classList.remove('open')">← Назад</span>
-    <div class="h2" style="margin-top:0;">Частые вопросы</div>
-    <div class="rulesBody" id="supportFaqBody"></div>
-  </div>
-</div>
-
-<!-- Модалка тикета поддержки -->
-<div class="modal" id="supportTicketModal">
-  <div class="sheet">
-    <span class="backlink" onclick="document.getElementById('supportTicketModal').classList.remove('open')">← Назад</span>
-    <div class="h2" style="margin-top:0;">Написать обращение</div>
-    <div class="subtitle">Опишите вашу проблему одним сообщением — мы передадим её владельцу.</div>
-    <div class="field"><label>Ваше обращение</label><textarea class="inp" id="supportMsg" rows="4" placeholder="Опишите проблему..."></textarea></div>
-    <button class="big" onclick="submitSupport()">Отправить тикет</button>
-  </div>
-</div>
-
 <div class="nav">
   <div class="dock">
     <button class="navItem on" id="tab-cat" onclick="vibrateApp('light');tab('create')"><span class="ni-ic">🏠</span><span class="ni-lb">Главная</span></button>
@@ -1314,7 +1280,7 @@ var STYLES50 = [
   {n:'💑 Романтический закат вдвоём',cats:['🔥 Тренды TikTok'],s:'романтика и закат',cvr:9,pr:'romantic couple at sunset, warm golden embrace, dreamy viral romantic mood, cinematic portrait'},
   {n:'📸 Обложка журнала Vogue',cats:['🔥 Тренды TikTok'],s:'мода и глянец',cvr:10,pr:'high-fashion Vogue magazine cover portrait, editorial styling, dramatic studio beauty light, confident supermodel pose, glamorous viral trend portrait'},
   {n:'🐾 Милый 3D-персонаж',cats:['🔥 Тренды TikTok'],s:'3D и персонаж',cvr:3,pr:'adorable fluffy 3D cartoon character with big friendly eyes, soft pastel palette, cute pose, warm playful render, viral cuddly trend portrait'},
-  {n:'🚀 Космическая одиссея 8K',cats:['🔥 Тренды TikTok'],s:'космос и sci-fi',cvr:24,pr:'epic space odyssey portrait, astronaut in a starfield with a glowing planet, ultra-detailed 8K sci-fi look, awe-inspiring cosmic viral mood, cinematic portrait'},
+  {n:'🚀 Полёт в космос 8K',cats:['🔥 Тренды TikTok'],s:'космос и sci-fi',cvr:24,cvrUrl:'/webapp_assets/cover_space.jpg',pr:'astronaut floating in a starfield with a glowing planet, ultra-detailed 8K sci-fi look, awe-inspiring cosmic viral mood, cinematic astronaut portrait'},
   {n:'Пара на берегу океана на закате',cats:['💑 Любовь и пары'],s:'пляж и закат',cvr:5,pr:'romantic couple on an ocean shore at sunset, gentle waves and warm golden light, loving embrace, dreamy beach mood, couple portrait'},
   {n:'Пара за ужином при свечах',cats:['💑 Любовь и пары'],s:'ужин и свечи',cvr:9,pr:'intimate candlelight dinner for two, warm flickering light, elegant table setting, soft loving gazes, romantic couple portrait'},
   {n:'Пара у новогодней ёлки',cats:['💑 Любовь и пары'],s:'праздник и уют',cvr:8,pr:'happy couple by a decorated new year tree, warm fairy lights, cozy sweaters, joyful celebration together, festive couple portrait'},
@@ -1370,7 +1336,7 @@ function applyCoversFromServer(covers){
        сервер прислал covers[idx]. Разблокировка происходит только через новую загрузку
        обложки в uploadAdminCover(). */
     var hidden = isSlotHidden('s'+idx);
-    var newCover = covers[String(idx)] ? covers[String(idx)] : ((!s.noCover && __knownCovers.indexOf(cIdx)>=0) ? coverUrl(cIdx) : '');
+    var newCover = (covers[String(idx)] || s.cvrUrl) ? (covers[String(idx)] || s.cvrUrl) : ((!s.noCover && __knownCovers.indexOf(cIdx)>=0) ? coverUrl(cIdx) : '');
     if(hidden){ newCover=''; has=false; }
     /* Произвольное название из админки («Название образа») переопределяет название
        слота на карточках публичной витрины. */
@@ -2669,61 +2635,6 @@ function submitPromo(){
   fetch('/api/webapp_promo',{method:'POST',headers:tgJsonHeaders(),body:JSON.stringify({user_id:T_USER.id||0,code:code})})
     .then(function(r){return r.json();}).then(function(j){ alert(j.message||'Промокод активирован'); if(j.ok){ document.getElementById('promoModal').classList.remove('open'); setTimeout(loadProfile,400); } })
     .catch(function(){ alert('Не удалось активировать промокод'); });
-}
-function openOwnerSupport(e){
-  if(e){ if(e.preventDefault) e.preventDefault(); if(e.stopPropagation) e.stopPropagation(); }
-  var SUPPORT_URL='https://vk.com/id498325143';
-  var opened=false;
-  try{
-    if(window.vkBridge && window.vkBridge.send){
-      vkBridge.send('VKWebAppOpenLink', {link: SUPPORT_URL}).then(function(){ opened=true; }).catch(function(){ opened=false; });
-      setInterval(function(){ if(!opened){ fallbackOpen(SUPPORT_URL); } }, 1300);
-      return false;
-    }
-  }catch(err){}
-  fallbackOpen(SUPPORT_URL);
-  return false;
-}
-function fallbackOpen(url){
-  if(!url) return;
-  var opened=false;
-  try{ var w=window.open(url,'_blank'); if(w){ opened=true; } }catch(e){}
-  if(!opened){ try{ if(window.top && window.top.location && window.top.location.href){ window.top.location.href=url; } else { window.location.href=url; } }catch(e2){} }
-}
-function openSupport(){ openOwnerSupport(); }
-function openSupportFaq(){
-  var self = (window.SELF_EMPLOYED_FIO||'Плательщик НПД').replace(/<[^>]*>/g,'');
-  var inn = (window.SELF_EMPLOYED_INN||'');
-  var body = document.getElementById('supportFaqBody');
-  body.innerHTML =
-    '<h4 style="margin-top:0;">✨ Бесплатный старт (1 ✦)</h4>'+
-    '<p>При первом старте вы получаете <b>1 бесплатную генерацию (1 ✦)</b> без оплаты — этого хватает, чтобы примерить один образ. За каждого приглашённого друга начисляем +2 ✦.</p>'+
-    '<h4>🧾 Официальный электронный чек</h4>'+
-    '<p>Оплата проходит через платёжную платформу <b>ЮKassa</b>. На каждую оплату формируется официальный электронный чек.</p>'+
-    '<h4>↩️ Автовозврат ✦ при сбое</h4>'+
-    '<p>Стоимость генераций: <b>1 ✦</b> — одиночное фото (включая «⭐ Фото со звездой»), <b>3 ✦</b> — живое видео 9:16, <b>5 ✦</b> — парное фото (для двоих). При техническом сбое нейросети, из-за которого невозможно выдать результат, списанные ✦ автоматически возвращаются на баланс. Оплаченные денежные средства не возвращаются после оказания услуг.</p>'+
-    '<h4>Исполнитель</h4><p>Исполнитель: '+self+'. ИНН: '+(inn||'указывается в чеке')+'. Место: г. Миасс, Челябинская область, РФ.</p>';
-  document.getElementById('supportFaqModal').classList.add('open');
-}
-function openSupportTicket(){
-  var el=document.getElementById('supportMsg'); if(el) el.value='';
-  document.getElementById('supportTicketModal').classList.add('open');
-}
-function openSupportDirect(){ openOwnerSupport(); }
-function submitSupport(){
-  var text=document.getElementById('supportMsg').value.trim();
-  if(!text){ showToast('Опишите вашу проблему'); return; }
-  fetch('/api/webapp_support',{method:'POST',headers:tgJsonHeaders(),body:JSON.stringify({user_id:T_USER.id||0,text:text})})
-    .then(function(r){ return r.json(); }).then(function(j){
-      document.getElementById('supportTicketModal').classList.remove('open');
-      document.getElementById('supportModal').classList.remove('open');
-      if(j.ok){ showToast('🎫 Обращение отправлено! Ответим в чате бота.'); }
-      else{ showToast(j.error||'Не удалось отправить'); }
-    })
-    .catch(function(){ showToast('Не удалось отправить обращение'); });
-}
-function openSupportChat(){
-  openOwnerSupport();
 }
 var selectedRating=0;
 function setupStars(){
