@@ -89,46 +89,79 @@ def _get_group_id() -> str:
     return ""
 
 
-def _send_message(user_id: int, text: str, keyboard=None) -> None:
-    """Отправляет сообщение пользователю c (опционально) клавиатурой."""
+def _send_message(user_id: int, text: str, keyboard=None, inline=None) -> bool:
+    """Отправляет сообщение пользователю с (опционально) клавиатурой и/или
+    inline-клавиатурой. Возвращает True при успехе, False при ошибке."""
     try:
         params = {"user_id": user_id, "message": text, "random_id": int(time.time() * 1000)}
         if keyboard:
             params["keyboard"] = json.dumps(keyboard if isinstance(keyboard, dict) else
                                             {"one_time": False, "buttons": keyboard},
                                             ensure_ascii=False)
-        _vk_call("messages.send", params)
+        if inline:
+            params["keyboard"] = json.dumps(inline if isinstance(inline, dict) else
+                                            {"one_time": False, "inline": True, "buttons": inline},
+                                            ensure_ascii=False)
+        resp = _vk_call("messages.send", params)
+        ok = bool(resp)
+        status = "OK" if ok else "VK_ERROR"
+        # Подробное логирование каждого отправленного сообщения для логов Bothost.
+        logger.info("messages.send -> user %s | %s | %.200s", user_id, status,
+                    " ".join(text.split()))
+        print(f"[VK_BOT] messages.send -> user {user_id} | {status} | "
+              f"{' '.join(text.split())[:200]}", flush=True)
+        return ok
     except Exception as exc:
         logger.error("messages.send failed for user %s: %s", user_id, exc)
         print(f"[VK_BOT] messages.send error for {user_id}: {exc}", flush=True)
         logger.exception("messages.send for user %s", user_id)
+        return False
 
 
-def _build_keyboard() -> list:
-    """Клавиатура кнопок сообщества. Каждая строка — list кнопок."""
+def _inline_open_keyboard() -> dict:
+    """Inline-кнопка открытия мини-приложения ИИ-фотостудии."""
+    return {
+        "one_time": False,
+        "inline": True,
+        "buttons": [
+            [{"action": {"type": "open_link", "link": VK_APP_URL,
+                         "label": "🚀 Открыть ИИ-фотостудию"}}]
+        ],
+    }
+
+
+def _build_keyboard() -> dict:
+    """Основная клавиатура сообщества: открыть фотостудию / баланс и тарифы / помощь."""
     kb = {}
     try:
         kb = {
             "one_time": False,
             "buttons": [
-                [{"action": {"type": "open_link", "link": VK_APP_URL, "label": "✨ Открыть фотостудию"}}],
-                [{"action": {"type": "text", "label": "📸 Создать фото по селфи", "payload": json.dumps({"cmd": "selphy"})}}],
-                [{"action": {"type": "text", "label": "💰 Купить ✦", "payload": json.dumps({"cmd": "buy"})}},
-                 {"action": {"type": "text", "label": "🎁 Мой баланс", "payload": json.dumps({"cmd": "balance"})}}],
+                [{"action": {"type": "text", "label": "🎨 Открыть фотостудию",
+                             "payload": json.dumps({"cmd": "open"})}}],
+                [{"action": {"type": "text", "label": "💎 Баланс и тарифы",
+                             "payload": json.dumps({"cmd": "tariffs"})}},
+                 {"action": {"type": "text", "label": "❓ Помощь",
+                             "payload": json.dumps({"cmd": "help"})}}],
             ],
         }
-        # open_app требует корректной настройки — подстраховка текстовой кнопкой.
     except Exception:
         pass
     return kb
 
 
-def _short_keyboard() -> list:
-    return [
-        [{"action": {"type": "text", "label": "📸 Создать фото по селфи", "payload": json.dumps({"cmd": "selphy"})}},
-         {"action": {"type": "text", "label": "🎁 Мой баланс", "payload": json.dumps({"cmd": "balance"})}}],
-        [{"action": {"type": "text", "label": "💰 Купить ✦", "payload": json.dumps({"cmd": "buy"})}}],
-    ]
+def _short_keyboard() -> dict:
+    return {
+        "one_time": False,
+        "buttons": [
+            [{"action": {"type": "text", "label": "🎨 Открыть фотостудию",
+                         "payload": json.dumps({"cmd": "open"})}},
+             {"action": {"type": "text", "label": "❓ Помощь",
+                         "payload": json.dumps({"cmd": "help"})}}],
+            [{"action": {"type": "text", "label": "💎 Баланс и тарифы",
+                         "payload": json.dumps({"cmd": "tariffs"})}}],
+        ],
+    }
 
 
 def _parse_payload(obj) -> str:
@@ -141,18 +174,60 @@ def _parse_payload(obj) -> str:
     return ""
 
 
+def _extract_message(event) -> dict:
+    """Универсально извлекает тело сообщения из события message_new.
+
+    Новые версии Bots Long Poll (API 5.103+): event = {"type": "message_new",
+    "object": {"message": {..., "from_id": ..., "peer_id": ..., "text": ...}}}.
+    Старые версии: текст и from_id лежат прямо в object.
+    Возвращает dict с полями сообщения либо пустой dict, если распознать не удалось.
+    """
+    obj = event.get("object") or {}
+    if not isinstance(obj, dict):
+        return {}
+    # Новый формат: текст/отправитель внутри object["message"].
+    msg = obj.get("message") or obj.get("message_new") or obj
+    if not isinstance(msg, dict):
+        msg = obj
+    return msg
+
+
 def _handle_message(event):
     """Обрабатывает одно входящее сообщение чата сообщества."""
-    message = event.get("message", {}) or {}
-    user_id = message.get("from_id", 0)
-    if not user_id or user_id >= 0:
+    message = _extract_message(event)
+    user_id = int(message.get("from_id") or 0)
+    # from_id у входящих личных сообщений — положительный (id пользователя).
+    # Отрицательные from_id — это сообщения от имени сообщества (сами себе) — их
+    # не обрабатываем, чтобы не зацикливаться. В личной переписке сообщений
+    # «от сообщества» не бывает, поэтому почти всегда работаем с положительным id.
+    if not user_id:
+        # Не удалось определить автора — логируем сырое событие и не отвечаем.
+        logger.warning("message_new без from_id: %s", json.dumps(event, ensure_ascii=False)[:500])
+        print(f"[VK_BOT] message_new без from_id: "
+              f"{json.dumps(event, ensure_ascii=False)[:500]}", flush=True)
+        return
+    # Сообщение, отправленное группой само себе (from_id < 0) — игнорируем,
+    # чтобы бот не отвечал на собственные сообщения.
+    if user_id < 0:
         return
     user_id = abs(int(user_id))
     text = (message.get("text") or "").strip()
-    print(f"[VK_BOT] Incoming message from {user_id}: {text}", flush=True)
+    peer_id = int(message.get("peer_id") or 0)
+    print(f"[VK_BOT] Incoming message_from user {user_id} (peer {peer_id}): "
+          f"{json.dumps(text, ensure_ascii=False)}", flush=True)
+    logger.info("message_new from user %s (peer %s): %s", user_id, peer_id, text[:300])
     cmd = _parse_payload(message)
     attachments = message.get("attachments") or []
     has_photo = any(a.get("type") == "photo" for a in attachments)
+    inline = _inline_open_keyboard()
+
+    # Команда «Открыть фотостудию» → ссылка на мини-приложение и inline-кнопка.
+    if cmd == "open" or (text and text.strip().lower() in ("фотостудия", "студия", "открыть фотостудию")):
+        _send_message(user_id,
+                      "🎨 ИИ-фотостудия «НейроФото»!\n\nОткройте приложение и создавайте "
+                      "глянцевые образы из вашего селфи и живые видео 9:16.",
+                      keyboard=_build_keyboard(), inline=inline)
+        return
 
     if cmd == "selphy" or (text and ("селфи" in text.lower() or "фото" in text.lower())):
         if not has_photo:
@@ -162,25 +237,29 @@ def _handle_message(event):
         _handle_selfie(user_id, attachments)
         return
 
-    if cmd == "buy" or (text and ("куп" in text.lower() or "тариф" in text.lower() or "цена" in text.lower())):
+    if cmd in ("buy", "tariffs") or (text and ("куп" in text.lower() or "тариф" in text.lower()
+                                               or "цена" in text.lower() or "баланс" in text.lower())):
         _send_message(user_id,
-                      "💰 Пакеты ✦:\n• 💑 Пара + старт 6 ✦ — 590 ₽\n• 🎬 Живые видео 9:16 21 ✦ — 690 ₽\n"
+                      "💎 Пакеты ✦:\n• 💑 Пара + старт 6 ✦ — 590 ₽\n• 🎬 Живые видео 9:16 21 ✦ — 690 ₽\n"
                       "• ✨ Стандарт 20 ✦ — 990 ₽\n• 🔥 Хит / 30 образов 30 ✦ — 1 290 ₽\n\n"
                       "Оплата через ЮKassa. Откройте фотостудию по кнопке →",
-                      keyboard=_build_keyboard())
+                      keyboard=_build_keyboard(), inline=inline)
         return
 
-    if cmd == "balance" or (text and "баланс" in text.lower()):
-        u = db.get_user_by_id(user_id) or {}
-        gens = int(u.get("gens_left") if u.get("gens_left") is not None else 1)
-        _send_message(user_id, f"🎁 Ваш баланс: **{gens} ✦**", keyboard=_build_keyboard())
+    if cmd == "help" or (text and "помощь" in text.lower()):
+        _send_message(user_id,
+                      "❓ Помощь по «НейроФото»:\n\n"
+                      "• 📸 Пришлите селфи в этот чат — создам журнальный образ (1 ✦);\n"
+                      "• 🎨 Откройте мини-приложение по кнопке ниже — там больше стилей и видео;\n"
+                      "• 💎 Тарифы и оплата — по кнопке «Баланс и тарифы».",
+                      keyboard=_build_keyboard(), inline=inline)
         return
 
     if text and text.strip().lower() in ("старт", "start", "меню", "привет", "здравствуй", "hi", "hello"):
         _send_message(user_id,
                       "✨ Привет! Это ИИ-фотостудия «НейроФото». Создавайте глянцевые образы из "
                       "вашего селфи и живые видео 9:16.\n\nОткройте приложение или пришлите селфи прямо сюда.",
-                      keyboard=_build_keyboard())
+                      keyboard=_build_keyboard(), inline=inline)
         return
 
     # Если пришло фото без явной команды — запускаем генерацию.
@@ -188,11 +267,15 @@ def _handle_message(event):
         _handle_selfie(user_id, attachments)
         return
 
+    # Гарантированный ответ на ЛЮБОЕ другое сообщение: приветствие с описанием
+    # фотостудии, обычной клавиатурой и inline-кнопкой открытия мини-приложения.
     _send_message(user_id,
-                  "Я — ИИ-фотостудия в ВКонтакте.\n\n• 📸 Пришлите селфи — создам образ (1 ✦)\n"
-                  "• 💰 Купить ✦ — тарифы и оплата\n• 🎁 Мой баланс — остаток ✦\n\n"
-                  "Полная фотостудия — во вкладке приложения.",
-                  keyboard=_build_keyboard())
+                  "✨ Это ИИ-фотостудия «НейроФото».\n\n"
+                  "Создаю глянцевые журнальные образы из вашего селфи и живые видео 9:16 прямо в ВКонтакте.\n\n"
+                  "• 📸 Пришлите селфи — создам образ (1 ✦)\n"
+                  "• 💎 Баланс и тарифы — листайте кнопки ниже\n\n"
+                  "Загляните в мини-приложение по кнопке — там всю студия с доп. стилями.",
+                  keyboard=_build_keyboard(), inline=inline)
 
 
 def _get_photo_url(attachments) -> str | None:
@@ -322,8 +405,13 @@ async def _run_long_poll():
                 continue
             ts = data.get("ts", ts)
             for update in data.get("updates", []):
-                if update.get("type") == "message_new":
+                utype = update.get("type")
+                if utype == "message_new":
                     # Обрабатываем в фоне, чтобы не блокировать цикл.
+                    print(f"[VK_BOT] Got event message_new: "
+                          f"{json.dumps(update, ensure_ascii=False)[:500]}", flush=True)
+                    logger.info("Long Poll event message_new: %s",
+                                json.dumps(update, ensure_ascii=False)[:500])
                     try:
                         _handle_message(update)
                     except Exception as exc:
