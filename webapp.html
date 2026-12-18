@@ -116,10 +116,11 @@
   .style-card:active{transform:scale(.97);}
   .style-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
   .style-card .sc-grad{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.9) 0%,rgba(0,0,0,0.28) 55%,transparent 100%);pointer-events:none;}
+  /* Единственный заголовок карточки — внизу поверх градиента, без дублей. */
   .style-card .sc-nm{position:absolute;left:12px;right:12px;bottom:16px;z-index:3;font-size:14px;font-weight:600;line-height:1.2;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);}
-  .style-card .sc-tag{position:absolute;left:12px;top:12px;z-index:3;color:rgba(255,255,255,.92);font-size:9.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;background:rgba(20,22,28,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:4px 9px;}
-  .style-card .sc-rating{position:absolute;left:12px;bottom:38px;z-index:3;color:#F0D8AC;font-size:11.5px;font-weight:800;letter-spacing:.3px;text-shadow:0 1px 4px rgba(0,0,0,.6);}
-  .style-card .sc-cnt{position:absolute;right:10px;top:12px;z-index:3;background:rgba(15,17,21,0.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12);border-radius:999px;color:rgba(255,255,255,.9);font-size:11px;font-weight:700;letter-spacing:.2px;padding:3px 9px;}
+  /* Бейджи сверху: категория слева и золотой рейтинг справа в одну ровную строку. */
+  .style-card .sc-tag{position:absolute;left:12px;top:12px;z-index:3;max-width:calc(100% - 92px);color:rgba(255,255,255,.92);font-size:9.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;background:rgba(20,22,28,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:4px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .style-card .sc-rating{position:absolute;right:10px;top:12px;z-index:3;color:#F0D8AC;font-size:11.5px;font-weight:800;letter-spacing:.3px;text-shadow:0 1px 4px rgba(0,0,0,.6);background:rgba(20,22,28,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:4px 9px;}
 
   /* Сетка каталога — ровные 2 колонки, чистые отступы */
   .grid{display:grid;grid-template-columns:repeat(2, 1fr);gap:11px;}
@@ -289,10 +290,10 @@
   .loadBox{width:100%;max-width:400px;text-align:center;}
   .loadTitle{font-size:17px;font-weight:700;margin-bottom:6px;}
   .loadSub{font-size:13px;color:var(--mut);margin-bottom:26px;}
-  .pct{font-size:58px;font-weight:600;color:#A8C7FF;letter-spacing:-2px;margin-bottom:14px;font-variant-numeric:tabular-nums;}
-  .pbar{width:100%;height:6px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;position:relative;margin-bottom:28px;}
-  .pbar .fill{position:absolute;top:0;left:0;height:100%;border-radius:999px;width:0%;transition:width .3s ease;background:linear-gradient(90deg,#6366F1,#D9BA8A);overflow:hidden;}
-  .pbar .fill::after{content:'';position:absolute;top:0;left:-60%;height:100%;width:40%;border-radius:999px;background:linear-gradient(105deg,transparent,rgba(255,255,255,.35),transparent);animation:shimmer 1.6s infinite;}
+  .pct{font-size:58px;font-weight:700;color:#E9F0FF;letter-spacing:-2px;margin-bottom:14px;font-variant-numeric:tabular-nums;text-shadow:0 2px 20px rgba(99,102,241,.35);}
+  .pbar{width:100%;height:9px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden;position:relative;margin-bottom:28px;box-shadow:inset 0 1px 3px rgba(0,0,0,.4);}
+  .pbar .fill{position:absolute;top:0;left:0;height:100%;border-radius:999px;width:0%;transition:width .35s ease;background:linear-gradient(90deg,#6366F1,#9D7BFF,#D9BA8A);overflow:hidden;box-shadow:0 0 14px rgba(157,123,255,.55);}
+  .pbar .fill::after{content:'';position:absolute;top:0;left:-60%;height:100%;width:40%;border-radius:999px;background:linear-gradient(105deg,transparent,rgba(255,255,255,.4),transparent);animation:shimmer 1.6s infinite;}
   @keyframes shimmer{0%{left:-60%}100%{left:130%}}
   .loadSpinner{width:52px;height:52px;margin:0 auto 18px;border-radius:50%;border:4px solid rgba(255,255,255,.14);border-top-color:#6366F1;animation:spin 1s linear infinite;}
   @keyframes spin{to{transform:rotate(360deg)}}
@@ -386,6 +387,10 @@
   .modeBtn:active{transform:scale(.96);background:rgba(255,255,255,0.1);}
   .modeBtn .m-ic{font-size:15px;pointer-events:none;flex:none;opacity:.9;filter:grayscale(.2);}
   .modeBtn .m-t{font-size:13px;font-weight:600;letter-spacing:.2px;pointer-events:none;line-height:1.2;}
+  /* ⭐ Кнопка «Фото со звездой» — широкая на всю сетку быстрых режимов */
+  .modeBtn.modeStar{grid-column:1 / -1;background:linear-gradient(135deg,rgba(59,130,246,.28),rgba(184,134,11,.28));border-color:rgba(239,214,167,.35);box-shadow:0 4px 18px -4px rgba(184,134,11,.35);min-height:50px;}
+  .modeBtn.modeStar .m-ic{font-size:17px;filter:none;}
+  .modeBtn.modeStar .m-t{font-size:14px;}
 
   .typewriter{letter-spacing:.3px;}
   .caret{display:inline-block;width:2px;height:16px;background:#EFD6A7;margin-left:1px;vertical-align:middle;animation:twBlink .9s steps(1) infinite;}
@@ -512,12 +517,13 @@
     </div>
   </div>
 
-  <!-- Быстрые режимы: Фото-образы / Парное / Оживить / Редактор -->
+  <!-- Быстрые режимы: Фото-образы / Парное / Оживить / Редактор / Фото со звездой -->
   <div class="modeGrid">
     <button class="modeBtn" onclick="vibrateApp('light');tab('catalog')"><span class="m-ic">📸</span><span class="m-t">Фото-образы</span></button>
     <button class="modeBtn" onclick="vibrateApp('light');openPairModal()"><span class="m-ic">💑</span><span class="m-t">Парное фото</span></button>
     <button class="modeBtn" onclick="vibrateApp('light');openAnimateModal()"><span class="m-ic">🎬</span><span class="m-t">Оживить фото</span></button>
     <button class="modeBtn" onclick="vibrateApp('light');tab('build')"><span class="m-ic">✨</span><span class="m-t">ИИ-редактор</span></button>
+    <button class="modeBtn modeStar" onclick="vibrateApp('light');openStarModal()"><span class="m-ic">⭐</span><span class="m-t">Фото со звездой</span></button>
   </div>
 
   <div class="magHead">
@@ -909,33 +915,28 @@
   </div>
 </div>
 
-<!-- ⭐ Фото со звездой -->
+<!-- ⭐ Фото со звездой: загрузка двух фото — своё селфи + фото звезды/кумира -->
 <div class="modal" id="starModal">
   <div class="sheet">
     <span class="backlink" onclick="closeStarModal()">← Назад</span>
-    <div class="styleHero">
-      <img class="stylePreview" id="starPreview" src="" alt=""/>
-      <span class="coverHint">🖼 нажмите — на весь экран</span>
-    </div>
-    <div class="styleTitle" id="starTitle"></div>
-    <div class="styleDesc" id="starDesc"></div>
-    <div class="stylePrompt" id="starPrompt"></div>
-    <div class="starDuel">
+    <div class="styleTitle">⭐ Фото со звездой</div>
+    <div class="styleDesc" id="starDesc">Загрузите своё селфи и фото звезды — нейросеть объединит их в реалистичное совместное фото 8K.</div>
+    <div class="pairGrid" style="margin-top:12px;">
       <div class="starUpload" id="starUpload1" onclick="document.getElementById('starFile1').click()">
-        <div class="p-ic">🤳</div>
-        <div class="p-lb">Ваше селфи</div>
+        <div class="p-ic">📸</div>
+        <div class="p-lb">Ваше фото (селфи)</div>
         <div class="p-sub">нажмите, чтобы выбрать</div>
       </div>
       <div class="starUpload" id="starUpload2" onclick="document.getElementById('starFile2').click()">
-        <div class="p-ic">🌟</div>
-        <div class="p-lb">Фото звезды (необязательно)</div>
-        <div class="p-sub">или опишите кумира</div>
+        <div class="p-ic">⭐</div>
+        <div class="p-lb">Фото звезды / кумира</div>
+        <div class="p-sub">нажмите, чтобы выбрать</div>
       </div>
     </div>
     <input type="file" id="starFile1" accept="image/*" style="display:none" onchange="onStarFile(0,this)"/>
     <input type="file" id="starFile2" accept="image/*" style="display:none" onchange="onStarFile(1,this)"/>
-    <div class="field" style="margin-top:14px;"><label>С кем сфоткаться (имя или внешность кумира, необязательно)</label><input class="inp" id="starName" placeholder="Например: с молодым Брэдом Питтом"/></div>
-    <div class="starDesc" style="margin-top:12px;">Загрузите 1 своё селфи и, при желании, фото звезды или опишите кумира — получите совместное фото с ним.</div>
+    <div class="field"><label>Пожелания по сцене (необязательно)</label><input class="inp" id="starName" placeholder="Например: селфи на красной дорожке или в машине"/></div>
+    <div class="pairCost">Требуется минимум: ваше фото (1 ✦)</div>
     <button class="big cutmBtn" onclick="goStar()">Создать фото со звездой (1 ✦)</button>
   </div>
 </div>
@@ -1499,7 +1500,17 @@ function updateCatCount(){
 function renderCats(){ renderStickyFilters(); }
 function renderQuickFilters(){ /* удалена лупа/быстрые фильтры — используется sticky-панель */ }
 function setCat(cat){
-  curCat=cat; shown=PAGE; renderGrid(); renderStickyFilters();
+  curCat=cat; shown=PAGE;
+  /* ⭐ При выборе вкладки «Звезда» открываем удобное модальное окно с двумя слотами
+     загрузки вместо ленты однотипных карточек. */
+  if(cat==='⭐ Звезда'){
+    renderStickyFilters();
+    [].forEach.call(document.querySelectorAll('.sfBtn'),function(x){ x.classList.toggle('on', x.dataset.cat===cat); });
+    openStarModal();
+    renderGrid();
+    return;
+  }
+  renderGrid(); renderStickyFilters();
   [].forEach.call(document.querySelectorAll('.sfBtn'),function(x){ x.classList.toggle('on', x.dataset.cat===cat); });
 }
 function applyFilter(){
@@ -1748,20 +1759,14 @@ var starPhotos = [null, null];
 function openStarModal(t){
   starStyle = t || null;
   starPhotos = [null, null];
+  document.getElementById('starFile1').value='';
   document.getElementById('starFile2').value='';
-  var pv=document.getElementById('starPreview');
-  var cover = (t && t.cover) ? t.cover : '';
-  if(cover){ pv.src=cover; pv.style.display='block'; pv.style.cursor='pointer';
-    pv.onclick=function(ev){ ev.stopPropagation(); openCoverViewer(cover); };
-  } else { pv.style.display='none'; pv.onclick=null; }
-  document.getElementById('starTitle').textContent = (t && t.name) ? t.name : 'Фото со звездой';
-  document.getElementById('starDesc').textContent = (t && t.sub) ? ('Сценарий: '+t.sub) : 'Сфотографируйтесь со знаменитостью';
-  document.getElementById('starPrompt').textContent = (t && t.prompt) ? ('Промпт: '+t.prompt) : '';
   document.getElementById('starName').value='';
+  document.getElementById('starDesc').textContent = (t && t.sub) ? ('Сценарий: '+t.sub) : 'Загрузите своё селфи и фото звезды — нейросеть объединит их в реалистичное совместное фото 8K.';
   document.getElementById('starUpload1').classList.remove('hasImg');
-  document.getElementById('starUpload1').innerHTML='<div class="p-ic">🤳</div><div class="p-lb">Ваше селфи</div><div class="p-sub">нажмите, чтобы выбрать</div>';
+  document.getElementById('starUpload1').innerHTML='<div class="p-ic">📸</div><div class="p-lb">Ваше фото (селфи)</div><div class="p-sub">нажмите, чтобы выбрать</div>';
   document.getElementById('starUpload2').classList.remove('hasImg');
-  document.getElementById('starUpload2').innerHTML='<div class="p-ic">🌟</div><div class="p-lb">Фото звезды (необязательно)</div><div class="p-sub">или опишите кумира</div>';
+  document.getElementById('starUpload2').innerHTML='<div class="p-ic">⭐</div><div class="p-lb">Фото звезды / кумира</div><div class="p-sub">нажмите, чтобы выбрать</div>';
   document.getElementById('starModal').classList.add('open');
 }
 function closeStarModal(){ document.getElementById('starModal').classList.remove('open'); }
@@ -1780,18 +1785,20 @@ function onStarFile(idx, input){
   rd.readAsDataURL(f);
 }
 function goStar(){
-  if(!starPhotos[0]){ alert('Загрузите ваше селфи'); return; }
+  if(!starPhotos[0]){ alert('Загрузите ваше фото (селфи)'); return; }
+  if(!starPhotos[1]){ alert('Загрузите фото звезды / кумира'); return; }
   var nameText = (document.getElementById('starName').value||'').trim();
   var fd=new FormData();
   fd.append('user_id', String(T_USER.id||0));
   fd.append('action','ephoto_star');
   fd.append('photo', starPhotos[0]);
-  if(starPhotos[1]){ fd.append('photo2', starPhotos[1]); }
-  if(starStyle && starStyle.prompt){ fd.append('prompt', nameText ? (nameText + ' | ' + starStyle.prompt) : starStyle.prompt); }
-  else { fd.append('prompt', nameText ? ('вместе с ' + nameText + ' на совместном фото') : 'совместное фото со знаменитостью'); }
+  fd.append('photo2', starPhotos[1]);
+  /* Пожелания по сцене + пресет стиля объединяются в один промпт совместной генерации. */
+  var base = (starStyle && starStyle.prompt) ? starStyle.prompt : 'естественный совместный кадр рядом со знаменитостью, реалистичный снимок';
+  fd.append('prompt', nameText ? (nameText + ' | ' + base) : base);
   document.getElementById('starModal').classList.remove('open');
   setGenLoading(true);
-  showLoading('Фото со звездой','Нейросеть создаёт ваш совместный кадр...','photo');
+  showLoading('⭐ Фото со звездой','Нейросеть объединяет оба фото в 8K-снимок...','photo');
   startProgress();
   var abs=armTimeout('photo');
   fetch('/api/webapp_run',{method:'POST',headers:tgAuthHeaders(),body:fd,signal:(abs&&abs.signal)||undefined})
@@ -1959,7 +1966,10 @@ function go(){
 var __loadTimer=null, __loadPct=0, __resultImageUrl='', __loadMode='photo', __genBusy=false;
 var __lastChargeGens=null; // остаток ✦ после заряженной генерации (null → показ уведомления не требуется)
 var __abortCtrl=null; // AbortController текущей генерации
-var __genButtons=['qbCreate','bc-btn','animateSendBtn'];
+var __genButtons=['qbCreate','bc-btn','animateSendBtn']
+/* Единая строго растущая переменная прогресса. currentProgress = Math.max(currentProgress, nextValue)
+   гарантирует, что проценты никогда не прыгают назад и не превышают 100%. */
+var currentProgress = 0;
 
 /* Кнопки генерации: блокируем на время запроса, чтобы не было двойных запросов */
 function setGenLoading(loading){
@@ -1975,7 +1985,9 @@ function abortCurrentGen(){
 }
 function showLoading(title, sub, mode){
   abortCurrentGen();
-  __loadPct=0; __resultImageUrl=''; __loadMode=(mode||'photo');
+  /* Всегда очищаем старый setInterval перед запуском нового — защита от накладки таймеров. */
+  clearInterval(__loadTimer);
+  currentProgress = 0; __loadPct=0; __resultImageUrl=''; __loadMode=(mode||'photo');
   document.getElementById('resultOverlay').classList.remove('open');
   if(title) document.getElementById('loadTitle').textContent=title;
   if(sub) document.getElementById('loadSub').textContent=sub;
@@ -1988,8 +2000,8 @@ function showLoading(title, sub, mode){
     if(p2) p2.textContent='Собираем MP4-ролик...';
     if(p3) p3.textContent='Финализируем звук и движение...';
   } else {
-    if(p1) p1.textContent='Подготавливаем кадр...';
-    if(p2) p2.textContent='Нейросеть прорисовывает образ...';
+    if(p1) p1.textContent='Загружаем фото...';
+    if(p2) p2.textContent='Нейросеть рисует 8K-образ...';
     if(p3) p3.textContent='Финальная обработка...';
   }
   ['stage1','stage2','stage3'].forEach(function(id){ document.getElementById(id).className='stage'; });
@@ -2005,36 +2017,44 @@ function setStage(n){
     el.className = (i+1 < n) ? 'stage done' : ((i+1===n) ? 'stage active' : 'stage');
   });
 }
+/* Единая точка обновления шкалы: значение берётся через Math.max, поэтому прогресс
+   всегда строго растёт и никогда не превышает 100%. */
 function updateProgress(p){
-  __loadPct=Math.min(p,100);
-  document.getElementById('loadFill').style.width=__loadPct+'%';
-  document.getElementById('loadPct').textContent=Math.round(__loadPct)+'%';
-  var s = (__loadPct<38) ? 1 : ((__loadPct<75) ? 2 : 3);
+  currentProgress = Math.max(currentProgress, Math.min(p,100));
+  __loadPct = currentProgress;
+  document.getElementById('loadFill').style.width=currentProgress+'%';
+  document.getElementById('loadPct').textContent=Math.round(currentProgress)+'%';
+  /* Тексты этапов по ходу прогресса: понятный статус вместо голого процента. */
+  var lsub=document.getElementById('loadSub');
+  if(currentProgress>=100 && lsub){ lsub.textContent='✅ Готово! 100%'; }
+  else if(currentProgress>=92 && lsub){ lsub.textContent='Нейросеть доводит до идеала...'; }
+  else if(currentProgress>=55 && lsub){ lsub.textContent='Нейросеть рисует 8K-образ...'; }
+  else if(currentProgress>=18 && lsub){ lsub.textContent='Загружаем фото и обрабатываем...'; }
+  var s = (currentProgress<38) ? 1 : ((currentProgress<75) ? 2 : 3);
   setStage(s);
 }
-/* Плавная асимптотика до 95%: до 80% идёт бодро, затем замедляется, но продолжает тикать по 0.5% */
+/* Плавная шкала прогресса 0% → 92%: бодро до 80%, затем замедляется и мягко
+   доходит до 92% во время ожидания ответа от сервера. По готовности фото/видео
+   finishLoading() ставит ровно 100%. */
 function startProgress(){
-  clearInterval(__loadTimer);
+  clearInterval(__loadTimer); // обязательно чистим старый таймер перед запуском нового
   __loadTimer=setInterval(function(){
-    if(__loadPct>=95){ return; }
-    if(__loadPct<80){
-      // бодрый участок 0 -> 80
-      __loadPct += (80-__loadPct)*0.035+0.9;
-      if(__loadPct>80) __loadPct=80;
-    } else if(__loadPct<90){
-      // переходное замедление
-      __loadPct += (90-__loadPct)*0.02;
-      if(__loadPct>90) __loadPct=90;
+    if(currentProgress>=92){ return; }
+    var next;
+    if(currentProgress<72){
+      next = currentProgress + (72-currentProgress)*0.06 + 1.1;
+      if(next>72) next=72;
+    } else if(currentProgress<85){
+      next = currentProgress + (85-currentProgress)*0.045;
     } else {
-      // медленный «живой» участок 90 -> 95, тикает по ~0.5%
-      __loadPct += 0.5;
-      if(__loadPct>95) __loadPct=95;
+      next = currentProgress + 0.5; // медленный «живой» участок 85 -> 92
+      if(next>92) next=92;
     }
-    updateProgress(__loadPct);
-  },180);
+    updateProgress(next);
+  },170);
 }
 function finishLoading(success, imageUrl){
-  // Останавливаем таймер и мгновенно доводим шкалу до 100%
+  // Останавливаем таймер и доводим шкалу до ровно 100% («✅ Готово! 100%»).
   clearInterval(__loadTimer);
   updateProgress(100);
   setGenLoading(false);
@@ -2049,10 +2069,12 @@ function finishLoading(success, imageUrl){
     }
   },300);
 }
-/* Единый централизованный обработчик ошибки: останавливает таймер, скрывает шкалу, разблокирует кнопку и показывает уведомление.
-   Гарантирует, что интерфейс никогда не зависнет в бесконечной загрузке. */
+/* Единый централизованный обработчик ошибки: останавливает таймер, сбрасывает шкалу,
+   скрывает оверлей, разблокирует кнопку и показывает понятное сообщение. Гарантирует,
+   что интерфейс никогда не зависнет в бесконечной загрузке. */
 function failLoading(message){
   clearInterval(__loadTimer);
+  currentProgress=0; __loadPct=0;
   try{ abortCurrentGen(); }catch(e){}
   setGenLoading(false);
   document.getElementById('loadingOverlay').classList.remove('open');
@@ -2322,7 +2344,11 @@ function magFilter(){
   var cat=storyCat(curStory);
   var base = (cat===null) ? CATALOG.slice() : CATALOG.filter(function(t){ return t.cats && t.cats.indexOf(cat)!==-1; });
   /* Только карточки с реально загруженной обложкой: пустые слоты скрываем от пользователей. */
-  return base.filter(function(t){ return t.hasCover; });
+  base = base.filter(function(t){ return t.hasCover; });
+  /* ⭐ Карточки со звёздами убраны из общей ленты Главной — «Фото со звездой» теперь
+     открывается одной кнопкой в сетке быстрых режимов (загрузка двух фото). */
+  base = base.filter(function(t){ return !(t.cats && t.cats.indexOf('⭐ Звезда')>=0); });
+  return base;
 }
 function renderMag(){
   var g=document.getElementById('magGrid'); if(!g) return;
@@ -2341,8 +2367,7 @@ function renderMag(){
       '<div class="sc-grad"></div>'+
       '<div class="sc-tag">'+(t.cat||'СТИЛЬ')+'</div>'+
       '<div class="sc-rating">'+cardRating(t)+'</div>'+
-      '<div class="sc-nm">'+t.name+'</div>'+
-      '<div class="sc-cnt">'+(_cnt>0 ? (_cnt+' ✦') : 'НОВИНКА')+'</div></div>');
+      '<div class="sc-nm">'+t.name+'</div></div>');
   });
   g.innerHTML=out.join('');
 }

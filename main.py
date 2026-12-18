@@ -38,6 +38,10 @@ except Exception:
 BOT_NAME = "НейроФото: ИИ фотостудия"
 VK_APP_URL = "https://vk.com/app54972547"
 
+# Владелец (безлимит). Для всех остальных перед генерацией строго проверяется
+# баланс >= стоимости и при успехе честно списываются ✦ из БД.
+OWNER_ID = int(os.getenv("OWNER_ID", "498325143"))
+
 _FALLBACK_VK_GROUP_TOKEN = "vk1.a.iPPpKJLwg0T_i3WpNbJQs87xaofAAvGzoV6IqdlBlPRGOt6YNJnKZ8_kt5r9nTvtdumiSnH3vJ3zlP5Nhlp1u7h7IYSuyRN-2xJuxyolMhbLqD8W0k_RkB9gXctidV5imIzDKqSw-Kc5dtAntfLWymwoPGnTM50rnI-pS-mPxoDFe32TQZ2coRBUslnohZtfPoKeO_m6uBsB07ROTJJ0mA"
 VK_GROUP_TOKEN = (os.getenv("VK_GROUP_TOKEN")
                   or os.getenv("VK_TOKEN")
@@ -414,22 +418,25 @@ async def _api_webapp_run(request):
 
     user = db.get_user_by_id(user_id) or {}
     gens_left = int(user.get("gens_left") if user.get("gens_left") is not None else 0)
-    has = db.is_admin(user_id) or gens_left >= 1
-    if not has:
-        return web.json_response({"ok": False, "limit_reached": True, "gens_left": 0,
-                                  "message": db.TARIFF_END_MSG})
-
+    is_owner = db.is_admin(user_id)
+    # Стоимость режима: 1 ✦ для одиночного/парного фото и «Фото со звездой»,
+    # 3 ✦ для живого/трендового видео 9:16.
     animate_charge = action in ("animate", "animate_photo", "ephoto_live", "trend_video", "tvt")
     pair_charge = action in ("pair", "pair_photo")
     video_cost = 3 if animate_charge else 0
     pair_cost = 5 if pair_charge else 0
     cost = video_cost or pair_cost or 1
-
-    new_gens = None
+    # Для всех пользователей, кроме владельца, строго проверяем баланс >= стоимости
+    # ПЕРЕД запуском генерации. При нехватке — ошибка для открытия тарифов.
+    if not is_owner and gens_left < cost:
+        return web.json_response({"ok": False, "limit_reached": True, "gens_left": gens_left,
+                                  "message": db.TARIFF_END_MSG})
     if not db._gen_lock(user_id):
         return web.json_response({"ok": False, "error": "busy",
                                   "message": "⏳ Вы уже генерируете. Подождите завершения."})
+    new_gens = gens_left
     try:
+        # Честное атомарное списание в БД — ровно стоимость режима.
         if animate_charge:
             new_gens = db.spend_cnt(user_id, 3)
         elif pair_charge:
@@ -439,7 +446,7 @@ async def _api_webapp_run(request):
     finally:
         db._gen_unlock(user_id)
 
-    if new_gens <= 0 and not db.is_admin(user_id):
+    if new_gens <= 0 and not is_owner:
         return web.json_response({"ok": False, "limit_reached": True, "gens_left": 0,
                                   "message": db.TARIFF_END_MSG})
 
