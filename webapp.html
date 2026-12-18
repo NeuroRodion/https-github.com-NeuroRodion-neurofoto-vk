@@ -2037,6 +2037,7 @@ function tab(name){
   if(navEl){ var el=document.getElementById(navEl); if(el) el.classList.add('on'); }
   var bcap=document.getElementById('buildCap');
   if(bcap && name!=='build'){ bcap.style.display='none'; }
+  if(name!=='tariffs'){ hideTopPayButton(); }
   if(name==='profil'||name==='create') loadProfile();
 }
 function scrollCatalogTop(){
@@ -2612,7 +2613,8 @@ function pay(item){
   });
 }
 /* Крупная кликабельная кнопка-ссылка на ЮKassa, если WebView заблокировал
-   pop-up. Показывается поверх экрана, чтобы пользователь мог перейти в
+   pop-up. Показывается внутри блока тарифов прямо под кнопкой
+   «Оплатить ... ₽ через ЮKassa», чтобы пользователь мог перейти на
    платёжную страницу даже когда прямой переход заблокирован. */
 function showTopPayButton(url, amount){
   try{
@@ -2622,11 +2624,19 @@ function showTopPayButton(url, amount){
       btn.id='topPayBtn';
       btn.setAttribute('target','_blank');
       btn.setAttribute('rel','noopener,noreferrer');
-      btn.style.cssText='position:fixed;left:50%;bottom:180px;transform:translateX(-50%);z-index:99999;display:flex;align-items:center;justify-content:center;gap:8px;max-width:88%;background:linear-gradient(135deg,#6A6BFF,#3B2DFF);color:#fff;font-family:Manrope,sans-serif;font-size:15px;font-weight:700;padding:15px 20px;border-radius:14px;box-shadow:0 10px 30px rgba(59,45,255,.45);text-decoration:none;';
-      document.body.appendChild(btn);
+      btn.style.cssText='display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 2px 2px;width:100%;box-sizing:border-box;background:linear-gradient(135deg,#6A6BFF,#3B2DFF);color:#fff;font-family:Manrope,sans-serif;font-size:15px;font-weight:700;padding:14px 20px;border-radius:14px;box-shadow:0 10px 30px rgba(59,45,255,.45);text-decoration:none;';
+      var payBtn=document.getElementById('payBtn');
+      var host = (payBtn && payBtn.parentNode) || document.getElementById('pg-tariffs') || document.body;
+      host.appendChild(btn);
     }
     btn.href=url;
     btn.innerHTML='Перейти к оплате в ЮKassa ↗';
+  }catch(e){}
+}
+function hideTopPayButton(){
+  try{
+    var btn=document.getElementById('topPayBtn');
+    if(btn && btn.parentNode){ btn.parentNode.removeChild(btn); }
   }catch(e){}
 }
 function showToast(msg){
