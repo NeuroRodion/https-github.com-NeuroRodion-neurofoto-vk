@@ -170,9 +170,11 @@
 
   /* ===== Мгновенная видимость приложения и каталога без ожидания API/VK Bridge =====
      Главный контейнер и все сетки стилей показываются сразу при загрузке DOM:
-     display:block и opacity:1 заданы статически и не зависят от ответа /api/init
-     или добавленных JS-классов. Переключение вкладок (.hidden) по-прежнему работает. */
-  .bar, .panel, .page, .magGrid, .grid, .storiesRail, .modeGrid, .quickBar, .trustBlock{ display:block; opacity:1; visibility:visible; }
+     visibility/opacity заданы статически и не зависят от ответа /api/init или
+     добавленных JS-классов. ДИСПЛЕЙ не трогаем: у .storiesRail/.quickBar это flex,
+     у .magGrid/.grid/.modeGrid — grid, и forced display:block ломал их вёрстку.
+     Переключение вкладок (.hidden) по-прежнему работает. */
+  .bar, .panel, .page, .magGrid, .grid, .storiesRail, .modeGrid, .quickBar, .trustBlock{ opacity:1; visibility:visible; }
   .page.hidden, .panel.page.hidden{ display:none !important; }
 
   /* Баннер когда конструктор пуст */
