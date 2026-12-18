@@ -542,6 +542,7 @@
     <div class="tb-row"><span>🛡</span><span>Оплата через платёжную платформу <b>ЮKassa</b>.</span></div>
     <div class="tb-row"><span>🧾</span><span>Официальный электронный чек на каждую оплату.</span></div>
     <div class="tb-links">
+      <a class="tb-link" href="https://vk.com/id498325143" target="_blank" rel="noopener noreferrer" onclick="return openOwnerSupport(event)" style="pointer-events:auto; position:relative; z-index:20;">Поддержка</a>
       <a class="tb-link" href="javascript:void(0)" onclick="openRules()">Публичная оферта</a>
       <a class="tb-link" href="javascript:void(0)" onclick="openRules()">Политика конфиденциальности</a>
     </div>
@@ -657,7 +658,7 @@
   <div class="row" onclick="openPromo()"><div class="icbox">🎟</div><div class="mt"><div class="t">Ввести промокод</div><div class="d">Активируйте промокод на бонус</div></div><div class="arr">›</div></div>
   <div class="row" onclick="openRefer()"><div class="icbox">👥</div><div class="mt"><div class="t">Реферальная программа</div><div class="d">+2 ✦ за каждого приглашённого друга</div></div><div class="arr">›</div></div>
   <div class="row" onclick="openRules()"><div class="icbox">📜</div><div class="mt"><div class="t">Правила сервиса и оферта</div><div class="d">Условия использования и оплаты</div></div><div class="arr">›</div></div>
-  <div class="row" onclick="openOwnerSupport()"><div class="icbox">💬</div><div class="mt"><div class="t">Поддержка</div><div class="d">Свяжитесь с нами при любой проблеме</div></div><div class="arr">›</div></div>
+  <a class="row" href="https://vk.com/id498325143" target="_blank" rel="noopener noreferrer" onclick="return openOwnerSupport(event)" style="pointer-events:auto; position:relative; z-index:20; text-decoration:none;"><div class="icbox">💬</div><div class="mt"><div class="t">Поддержка</div><div class="d">Свяжитесь с нами при любой проблеме</div></div><div class="arr">›</div></a>
 
   <div class="h2" style="margin-top:16px;">Настройки</div>
 
@@ -708,7 +709,7 @@
     <span class="backlink" onclick="document.getElementById('refModal').classList.remove('open')">← Назад</span>
     <div class="h2" style="margin-top:0;">Заработок и бонусы</div>
     <div class="pv2" id="refCount2" style="margin-bottom:6px;">Приглашено друзей: 0</div>
-    <div class="ref" id="reflink2" onclick="copyRef()">загрузка...</div>
+    <div class="ref" id="reflink2" onclick="copyRef()">https://vk.com/app54972547#ref_</div>
     <div class="refRow" style="display:flex;gap:9px;margin-top:11px;">
       <button class="btn2" style="flex:1;background:var(--acc);color:#fff;border:none;border-radius:11px;padding:11px;font-weight:700;cursor:pointer" onclick="copyRef()">📋 Скопировать ссылку</button>
       <button class="btn2 gray" style="flex:1;background:#e8efff;color:var(--acc);border:none;border-radius:11px;padding:11px;font-weight:700;cursor:pointer" onclick="shareRef()">📤 Поделиться</button>
@@ -2628,7 +2629,35 @@ function claimBonus(){
     .catch(function(){ alert('Не удалось получить бонус'); });
 }
 function toggleStyleSub(cb){ if(cb.checked){ /* включить подборки */ } }
-function openRefer(){ document.getElementById('refModal').classList.add('open'); }
+function refUserId(){
+  var id = T_USER && T_USER.id ? String(T_USER.id).replace(/[^0-9]/g,'') : '';
+  if(!id){
+    try{
+      var qs = new URLSearchParams(window.location.search||'');
+      id = (qs.get('vk_user_id')||qs.get('user_id')||qs.get('uid')||qs.get('id')||'').replace(/[^0-9]/g,'');
+    }catch(e){}
+  }
+  if(!id){
+    try{
+      var fb = localStorage.getItem('nb_anon_uid');
+      if(!fb){ fb = String(900000000 + Math.floor(Math.random()*99999999)); localStorage.setItem('nb_anon_uid', fb); }
+      id = String(fb).replace(/[^0-9]/g,'');
+    }catch(e){}
+  }
+  return id || '';
+}
+function refLinkUrl(){ return 'https://vk.com/app54972547#ref_' + refUserId(); }
+function setRefLink(){
+  var link = refLinkUrl();
+  window.__refLink = link;
+  var el = document.getElementById('reflink2');
+  if(el) el.textContent = link;
+  return link;
+}
+function openRefer(){
+  setRefLink();
+  document.getElementById('refModal').classList.add('open');
+}
 function openReview(){ document.getElementById('revModal').classList.add('open'); }
 function openFavorites(){
   // Показываем избранные образы через каталог.
@@ -2643,21 +2672,25 @@ function submitPromo(){
     .then(function(r){return r.json();}).then(function(j){ alert(j.message||'Промокод активирован'); if(j.ok){ document.getElementById('promoModal').classList.remove('open'); setTimeout(loadProfile,400); } })
     .catch(function(){ alert('Не удалось активировать промокод'); });
 }
-function openOwnerSupport(){
+function openOwnerSupport(e){
+  if(e){ if(e.preventDefault) e.preventDefault(); if(e.stopPropagation) e.stopPropagation(); }
   var SUPPORT_URL='https://vk.com/id498325143';
   var opened=false;
   try{
     if(window.vkBridge && window.vkBridge.send){
-      vkBridge.send('VKWebAppOpenLink',{url:SUPPORT_URL}).then(function(){ opened=true; }).catch(function(){});
-      return;
+      vkBridge.send('VKWebAppOpenLink', {link: SUPPORT_URL}).then(function(){ opened=true; }).catch(function(){ opened=false; });
+      setInterval(function(){ if(!opened){ fallbackOpen(SUPPORT_URL); } }, 1300);
+      return false;
     }
-  }catch(e){}
-  if(!opened){
-    try{ var w=window.open(SUPPORT_URL,'_blank'); if(w) opened=true; }catch(e){}
-  }
-  if(!opened){
-    try{ window.location.href=SUPPORT_URL; }catch(e){}
-  }
+  }catch(err){}
+  fallbackOpen(SUPPORT_URL);
+  return false;
+}
+function fallbackOpen(url){
+  if(!url) return;
+  var opened=false;
+  try{ var w=window.open(url,'_blank'); if(w){ opened=true; } }catch(e){}
+  if(!opened){ try{ if(window.top && window.top.location && window.top.location.href){ window.top.location.href=url; } else { window.location.href=url; } }catch(e2){} }
 }
 function openSupport(){ openOwnerSupport(); }
 function openSupportFaq(){
@@ -2839,14 +2872,38 @@ function compressDataURLPromise(dataURL,maxSide,quality){
   return new Promise(function(res){ compressPhotoCanvas(dataURL,maxSide,quality,function(out){ res(out||dataURLtoBlob(dataURL)); }); });
 }
 function copyRef(){
-  var link=window.__refLink||document.getElementById('reflink2').textContent;
+  var link = window.__refLink || setRefLink();
   if(tg&&tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(link).then(function(){alert('Ссылка скопирована!');}); }
-  else { var ta=document.createElement('textarea'); ta.value=link; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');}catch(e){} document.body.removeChild(ta); alert('Ссылка: '+link); }
+  function copied(){
+    try{ if(tg&&tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success'); }catch(e2){}
+    alert('Ссылка скопирована!');
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(link).then(function(){ copied(); })['catch'](function(){ legacyCopy(link, copied); });
+  } else { legacyCopy(link, copied); }
+}
+function legacyCopy(link, ok){
+  var ta = document.createElement('textarea');
+  ta.value = link;
+  ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.focus(); ta.select();
+  var s=false;
+  try{ s = document.execCommand('copy'); }catch(e){}
+  document.body.removeChild(ta);
+  if(ok) ok();
+  if(!s) alert('Ссылка: '+link);
 }
 function shareRef(){
-  var link=window.__refLink||document.getElementById('reflink2').textContent;
-  try{ if(window.vkBridge){ vkBridge.send('VKWebAppShowWallPostBox', {message: 'Присоединяйся к НейроФото: ИИ фотостудия — генератор фото! ' + link}); } else { alert(link); } }catch(e){ alert(link); }
+  var link = window.__refLink || setRefLink();
+  try{
+    if(window.vkBridge && window.vkBridge.send){
+      vkBridge.send('VKWebAppShare', {link: link}).catch(function(){ alert(link); });
+    } else {
+      var w = window.open('https://vk.com/share.php?url=' + encodeURIComponent(link) + '&title=' + encodeURIComponent('Присоединяйся к НейроФото: ИИ фотостудия — генератор фото!'), '_blank');
+      if(!w) alert(link);
+    }
+  }catch(e){ alert(link); }
 }
 function pay(item){
   var selectedPack = (item && typeof item === 'string') ? item : 'pack_30';
