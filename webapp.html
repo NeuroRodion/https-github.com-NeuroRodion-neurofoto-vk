@@ -653,7 +653,7 @@
   <div class="row" onclick="openPromo()"><div class="icbox">🎟</div><div class="mt"><div class="t">Ввести промокод</div><div class="d">Активируйте промокод на бонус</div></div><div class="arr">›</div></div>
   <div class="row" onclick="openRefer()"><div class="icbox">👥</div><div class="mt"><div class="t">Реферальная программа</div><div class="d">+2 ✦ за каждого приглашённого друга</div></div><div class="arr">›</div></div>
   <div class="row" onclick="openRules()"><div class="icbox">📜</div><div class="mt"><div class="t">Правила сервиса и оферта</div><div class="d">Условия использования и оплаты</div></div><div class="arr">›</div></div>
-  <div class="row" onclick="openSupport()"><div class="icbox">💬</div><div class="mt"><div class="t">Поддержка</div><div class="d">Свяжитесь с нами при любой проблеме</div></div><div class="arr">›</div></div>
+  <div class="row" onclick="openOwnerSupport()"><div class="icbox">💬</div><div class="mt"><div class="t">Поддержка</div><div class="d">Свяжитесь с нами при любой проблеме</div></div><div class="arr">›</div></div>
 
   <div class="h2" style="margin-top:16px;">Настройки</div>
 
@@ -777,11 +777,11 @@
     <span class="backlink" onclick="document.getElementById('supportModal').classList.remove('open')">← Назад</span>
     <div class="h2" style="margin-top:0;">Поддержка</div>
     <div class="subtitle">Выберите, чем можем помочь.</div>
-    <div class="row" onclick="openSupportFaq()"><div class="icbox">❓</div><div class="mt"><div class="t">Частые вопросы</div><div class="d">Бесплатный старт, официальный чек, автовозврат ✦</div></div><div class="arr">›</div></div>
-    <div class="row" onclick="openSupportTicket()"><div class="icbox">✍️</div><div class="mt"><div class="t">Написать обращение (Тикет)</div><div class="d">Мы оформим и передадим владельцу</div></div><div class="arr">›</div></div>
-    <div class="row" onclick="openSupportDirect()"><div class="icbox">✈️</div><div class="mt"><div class="t">Написать оператору в личку</div><div class="d">Поддержка во ВКонтакте</div></div><div class="arr">›</div></div>
-    <div class="subtitle" style="margin-top:12px;">Или напишите в чат бота:</div>
-    <button class="big" style="background:#1c3a70;" onclick="openSupportChat()">Открыть чат поддержки</button>
+    <div class="row" onclick="openOwnerSupport()"><div class="icbox">❓</div><div class="mt"><div class="t">Частые вопросы</div><div class="d">Бесплатный старт, официальный чек, автовозврат ✦</div></div><div class="arr">›</div></div>
+    <div class="row" onclick="openOwnerSupport()"><div class="icbox">✍️</div><div class="mt"><div class="t">Написать обращение (Тикет)</div><div class="d">Мы оформим и передадим владельцу</div></div><div class="arr">›</div></div>
+    <div class="row" onclick="openOwnerSupport()"><div class="icbox">✈️</div><div class="mt"><div class="t">Написать оператору в личку</div><div class="d">Поддержка во ВКонтакте</div></div><div class="arr">›</div></div>
+    <div class="subtitle" style="margin-top:12px;">Или напишите владельцу:</div>
+    <button class="big" style="background:#1c3a70;" onclick="openOwnerSupport()">Открыть поддержку</button>
   </div>
 </div>
 
@@ -2588,7 +2588,23 @@ function submitPromo(){
     .then(function(r){return r.json();}).then(function(j){ alert(j.message||'Промокод активирован'); if(j.ok){ document.getElementById('promoModal').classList.remove('open'); setTimeout(loadProfile,400); } })
     .catch(function(){ alert('Не удалось активировать промокод'); });
 }
-function openSupport(){ document.getElementById('supportModal').classList.add('open'); }
+function openOwnerSupport(){
+  var SUPPORT_URL='https://vk.com/id498325143';
+  var opened=false;
+  try{
+    if(window.vkBridge && window.vkBridge.send){
+      vkBridge.send('VKWebAppOpenLink',{url:SUPPORT_URL}).then(function(){ opened=true; }).catch(function(){});
+      return;
+    }
+  }catch(e){}
+  if(!opened){
+    try{ var w=window.open(SUPPORT_URL,'_blank'); if(w) opened=true; }catch(e){}
+  }
+  if(!opened){
+    try{ window.location.href=SUPPORT_URL; }catch(e){}
+  }
+}
+function openSupport(){ openOwnerSupport(); }
 function openSupportFaq(){
   var self = (window.SELF_EMPLOYED_FIO||'Плательщик НПД').replace(/<[^>]*>/g,'');
   var inn = (window.SELF_EMPLOYED_INN||'');
@@ -2607,10 +2623,7 @@ function openSupportTicket(){
   var el=document.getElementById('supportMsg'); if(el) el.value='';
   document.getElementById('supportTicketModal').classList.add('open');
 }
-function openSupportDirect(){
-  try{ if(window.vkBridge){ vkBridge.send('VKWebAppOpenUrl',{url:'https://vk.com/app54972547'}); return; } }catch(e){}
-  try{ window.open('https://vk.com/app54972547','_blank'); }catch(e){}
-}
+function openSupportDirect(){ openOwnerSupport(); }
 function submitSupport(){
   var text=document.getElementById('supportMsg').value.trim();
   if(!text){ showToast('Опишите вашу проблему'); return; }
@@ -2624,11 +2637,7 @@ function submitSupport(){
     .catch(function(){ showToast('Не удалось отправить обращение'); });
 }
 function openSupportChat(){
-  document.getElementById('supportModal').classList.remove('open');
-  try{
-    if(window.vkBridge){ vkBridge.send('VKWebAppOpenUrl',{url:'https://vk.com/app54972547'}); return; }
-  }catch(e){}
-  try{ window.open('https://vk.com/app54972547','_blank'); }catch(e){}
+  openOwnerSupport();
 }
 var selectedRating=0;
 function setupStars(){
