@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
-<!-- CATALOG_SIZE: 11520 STYLES -->
+<!-- CATALOG_SIZE: 74 STYLES -->
 <style>
   :root{--bg:#07080C;--bgdark:#07080C;--card:rgba(255,255,255,0.04);--card2:rgba(255,255,255,0.04);--acc:#6366F1;--accd:#4f46e5;--acc2:#6366F1;--gold:#D9BA8A;--cham:linear-gradient(135deg,#EFD6A7 0%,#D9BA8A 55%,#B98D51 100%);--txt:#F4F1EA;--mut:#9a9aa6;--bd:rgba(255,255,255,0.08);--shadow:0 4px 18px rgba(0,0,0,.28);--navgrad:linear-gradient(135deg,#6366F1,#8B5CF6);--spring:cubic-bezier(0.22,1,0.36,1);}
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:'Manrope',-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,sans-serif;}
@@ -127,8 +127,9 @@
   .tr{position:relative;border-radius:20px;overflow:hidden;cursor:pointer;aspect-ratio:3/4;color:#fff;border:1px solid rgba(255,255,255,0.09);background:#181B22;box-shadow:0 6px 20px -4px rgba(0,0,0,.5);transition:transform .25s var(--spring),box-shadow .25s;}
   .tr:active{transform:scale(.97);}
   .tr .nm{position:absolute;left:12px;right:12px;bottom:14px;z-index:2;font-size:13.5px;font-weight:600;line-height:1.2;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55);}
-  /* Золотой рейтинг на карточке каталога */
-  .tr .rating{position:absolute;left:12px;bottom:38px;z-index:2;color:#F0D8AC;font-size:11.5px;font-weight:800;letter-spacing:.3px;text-shadow:0 1px 4px rgba(0,0,0,.6);}
+  /* Золотой рейтинг на карточке каталога: верхний левый угол, изолированная капсула —
+     НИКОГДА не перекрывает заголовок названия (он теперь внизу карточки). */
+  .tr .rating{position:absolute;left:12px;top:12px;z-index:3;color:#F0D8AC;font-size:11.5px;font-weight:800;letter-spacing:.3px;text-shadow:0 1px 4px rgba(0,0,0,.6);background:rgba(15,17,21,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:4px 9px;}
   /* Пометка вирусного видео-тренда 9:16 на карточке каталога */
   .tr .vid-badge{position:absolute;left:10px;top:10px;z-index:3;color:#fff;font-size:9.5px;font-weight:800;letter-spacing:.3px;background:linear-gradient(135deg,#ff2d55,#ff5d3a);box-shadow:0 4px 12px rgba(255,45,85,.45);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:5px 9px;white-space:nowrap;}
   .tr .vid-idx{position:absolute;right:9px;bottom:9px;background:rgba(255,45,85,.85);color:#fff;font-size:10px;font-weight:800;border-radius:999px;padding:4px 9px;z-index:2;}
@@ -1303,14 +1304,6 @@ var STYLES50 = [
 {n:'За кулисами концерта с поп-звездой',cats:['⭐ Звезда'],s:'концерт и сцена',noCover:true,pr:'backstage concert photo with a famous pop star, warm stage lights, casual friendly moment, guitar and stage equipment behind, energetic live music atmosphere, cinematic portrait'},
 {n:'На стадионе со звездой футбола',cats:['⭐ Звезда'],s:'стадион и спорт',noCover:true,pr:'on the pitch with a world-famous football star, huge stadium crowd in the background, green grass and floodlights, excited fans holding scarves, vibrant sports excitement mood, cinematic portrait'},
 {n:'В студии со звездой музыки',cats:['⭐ Звезда'],s:'студия и запись',noCover:true,pr:'in a professional music recording studio with a famous music star, microphone and mixing console, warm neon accent light, relaxed creative mood, editorial music portrait'},
-  {n:'📸 Селфи на красной дорожке с кинозвездой',cats:['⭐ Звезда'],s:'Звезда и кино',cvr:19,pr:'red carpet premiere selfie next to a world-famous movie star, elegant evening wear, camera flashes and paparazzi lights, glamorous Hollywood night mood, cinematic portrait'},
-  {n:'🚘 Вечерний кадр в Maybach с поп-иконой',cats:['⭐ Звезда'],s:'поп-икона и авто',cvr:20,pr:'evening shot standing by a black luxury Maybach with a famous pop icon, city neon night light, premium celebrity lifestyle, glossy cinematic portrait'},
-  {n:'🎤 VIP-бэкстейдж концерта с любимым артистом',cats:['⭐ Звезда'],s:'концерт и сцена',cvr:21,pr:'VIP backstage at a big concert with my favorite artist, warm stage lights, casual friendly moment, instruments and stage gear behind, energetic live music mood, cinematic portrait'},
-  {n:'☕ Кофе на террасе в Париже со звездой кино',cats:['⭐ Звезда'],s:'париж и кофе',cvr:22,pr:'cozy coffee on a Parisian terrace with a movie star, Eiffel Tower view, soft natural morning light, chic casual celebrity vibe, editorial travel portrait'},
-  {n:'🎬 На съёмочной площадке блокбастера со звездой',cats:['⭐ Звезда'],s:'киноплощадка',cvr:23,pr:'on the set of a blockbuster movie with a famous actor, film cameras and crew lights, dramatic cinematic atmosphere, exciting behind-the-scenes mood, portrait'},
-  {n:'🥂 Закрытая вечеринка на яхте со знаменитостями',cats:['⭐ Звезда'],s:'яхта и вечеринка',cvr:24,pr:'private party on a luxury yacht at sunset with celebrities, champagne glasses, golden sea and sky, elegant evening wear, exclusive glamorous mood, portrait'},
-  {n:'🏀 VIP-ложа матча рядом со звездой спорта',cats:['⭐ Звезда'],s:'спорт и стадион',cvr:25,pr:'VIP box seat at a big match right next to a sports superstar, packed stadium lights, excitement and energy, premium sports experience, cinematic portrait'},
-  {n:'🎄 Новогоднее селфи на вечеринке 2027 со звездой',cats:['⭐ Звезда'],s:'праздник и 2027',cvr:26,pr:'new year selfie at a 2027 party with a celebrity, festive garlands and confetti, warm twinkling lights, joyful holiday mood, cinematic portrait'},
   {n:'💃 Вирусный танец на закате',cats:['🔥 Тренды TikTok'],s:'танец и закат',cvr:0,pr:'viral dance trend at golden hour on a beach, silhouette dancing joyfully, warm sunset glow, energetic viral TikTok vibe, cinematic vertical portrait'},
   {n:'🤗 Объятия с собой из детства',cats:['🔥 Тренды TikTok'],s:'флешбэк и уют',cvr:1,pr:'emotional TikTok trend hugging your childhood self, two versions of one person embracing, warm nostalgic soft light, tender heartwarming mood, cinematic portrait'},
   {n:'🧸 3D-игрушка в коробке Pixar',cats:['🔥 Тренды TikTok'],s:'3D и Pixar',cvr:2,pr:'cute 3D Pixar-style toy character sitting in a gift box, playful packaging, soft warm studio light, adorable friendly render, viral toy-trend portrait'},
