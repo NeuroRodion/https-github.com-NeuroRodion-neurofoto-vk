@@ -121,14 +121,19 @@ def _send_message(user_id: int, text: str, keyboard=None, inline=None) -> bool:
 
 
 def _app_button(label: str, hash_: str = "") -> dict:
-    """Кнопка типа open_app: открывает мини-приложение по хэшу (deep-link)."""
+    """Кнопка типа open_link: открывает мини-приложение по ссылке (deep-link).
+
+    ВКонтакте для кнопок open_link принимает только поля type, link и label
+    (поле color не передаётся).
+    """
+    link = "https://vk.com/app54972547"
+    if hash_:
+        link += "#" + hash_
     return {
         "action": {
-            "type": "open_app",
-            "app_id": 54972547,
-            "owner_id": -244315916,
+            "type": "open_link",
+            "link": link,
             "label": label,
-            "hash": hash_,
         }
     }
 
