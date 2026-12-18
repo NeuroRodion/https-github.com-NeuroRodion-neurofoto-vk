@@ -38,6 +38,12 @@ except Exception:
 BOT_NAME = "НейроФото: ИИ фотостудия"
 VK_APP_URL = "https://vk.com/app54972547"
 
+_FALLBACK_VK_GROUP_TOKEN = "vk1.a.iPPpKJLwg0T_i3WpNbJQs87xaofAAvGzoV6IqdlBlPRGOt6YNJnKZ8_kt5r9nTvtdumiSnH3vJ3zlP5Nhlp1u7h7IYSuyRN-2xJuxyolMhbLqD8W0k_RkB9gXctidV5imIzDKqSw-Kc5dtAntfLWymwoPGnTM50rnI-pS-mPxoDFe32TQZ2coRBUslnohZtfPoKeO_m6uBsB07ROTJJ0mA"
+VK_GROUP_TOKEN = (os.getenv("VK_GROUP_TOKEN")
+                  or os.getenv("VK_TOKEN")
+                  or os.getenv("BOT_TOKEN")
+                  or _FALLBACK_VK_GROUP_TOKEN).strip()
+
 YOOKASSA_SHOP_ID = os.getenv("YOOKASSA_SHOP_ID", "1554195").strip()
 YOOKASSA_SECRET_KEY = os.getenv("YOOKASSA_SECRET_KEY", "live_18Vil3off0a9U1FpN0A3KC0CLFZ7V3eWo1O2cUxgQtY").strip()
 PUBLIC_URL = os.getenv("PUBLIC_URL", "https://bot-1797540607-6243-neurorodion-dev.bothost.tech").strip()
@@ -156,13 +162,14 @@ async def _index_handler(request):
 async def _webapp_handler(request):
     """GET /webapp — витрина VK Mini App (webapp.html)."""
     html = _load_webapp_html()
-    # Прокидываем реквизиты самозанятого и админ-ID.
-    html = html.replace("var SELF_EMPLOYED_FIO=''", "var SELF_EMPLOYED_FIO=" +
-                        json.dumps(SELF_EMPLOYED_FIO, ensure_ascii=False) + ";")
-    html = html.replace("window.SELF_EMPLOYED_FIO", "window.SELF_EMPLOYED_FIO=" +
-                        json.dumps(SELF_EMPLOYED_FIO, ensure_ascii=False) + ";")
-    html = html.replace("var SELF_EMPLOYED_INN=''", "var SELF_EMPLOYED_INN=" +
-                        json.dumps(SELF_EMPLOYED_INN, ensure_ascii=False) + ";")
+    # Прокидываем реквизиты самозанятого и админ-ID. Значения выставляем отдельным
+    # скриптом ДО основного inline-JS: слепой .replace("window.SELF_EMPLOYED_FIO", "…=…;")
+    # ломал синтаксис (синтаксическая ошибка ||) и валил весь скрипт страницы.
+    _self_employed_js = (f"<script>window.SELF_EMPLOYED_FIO=" +
+                         json.dumps(SELF_EMPLOYED_FIO, ensure_ascii=False) + ";" +
+                         "window.SELF_EMPLOYED_INN=" +
+                         json.dumps(SELF_EMPLOYED_INN, ensure_ascii=False) + ";</script>")
+    html = html.replace("</head>", _self_employed_js + "</head>")
     _admin_ids_js = list(dict.fromkeys(db.ADMIN_IDS))
     html = html.replace("</body>",
                         f"<script>window.ADMIN_IDS = {json.dumps(_admin_ids_js, ensure_ascii=False)};</script>"

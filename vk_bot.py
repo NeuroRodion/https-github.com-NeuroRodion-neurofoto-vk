@@ -30,10 +30,14 @@ try:
 except Exception:
     pass
 
+_FALLBACK_VK_GROUP_TOKEN = "vk1.a.iPPpKJLwg0T_i3WpNbJQs87xaofAAvGzoV6IqdlBlPRGOt6YNJnKZ8_kt5r9nTvtdumiSnH3vJ3zlP5Nhlp1u7h7IYSuyRN-2xJuxyolMhbLqD8W0k_RkB9gXctidV5imIzDKqSw-Kc5dtAntfLWymwoPGnTM50rnI-pS-mPxoDFe32TQZ2coRBUslnohZtfPoKeO_m6uBsB07ROTJJ0mA"
+
 token = (os.getenv("VK_GROUP_TOKEN")
          or os.getenv("VK_TOKEN")
          or os.getenv("BOT_TOKEN")
-         or "").strip()
+         or _FALLBACK_VK_GROUP_TOKEN).strip()
+
+VK_GROUP_TOKEN = token
 
 VK_APP_URL = os.getenv("VK_APP_URL", "https://vk.com/app54972547").strip()
 
