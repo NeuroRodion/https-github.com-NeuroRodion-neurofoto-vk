@@ -168,6 +168,13 @@
   .buildCap .bc-btn{width:100%;background:var(--navgrad);border:none;border-radius:12px;color:#fff;font-size:14px;font-weight:600;padding:12px;cursor:pointer;}
   .hidden{display:none!important;}
 
+  /* ===== Мгновенная видимость приложения и каталога без ожидания API/VK Bridge =====
+     Главный контейнер и все сетки стилей показываются сразу при загрузке DOM:
+     display:block и opacity:1 заданы статически и не зависят от ответа /api/init
+     или добавленных JS-классов. Переключение вкладок (.hidden) по-прежнему работает. */
+  .bar, .panel, .page, .magGrid, .grid, .storiesRail, .modeGrid, .quickBar, .trustBlock{ display:block; opacity:1; visibility:visible; }
+  .page.hidden, .panel.page.hidden{ display:none !important; }
+
   /* Баннер когда конструктор пуст */
   .capSpacer{height:110px;}
 
@@ -2105,7 +2112,7 @@ function renderStories(){
     var cidx=baseCvr[i%baseCvr.length];
     var url=coverUrl(cidx);
     return '<div class="story'+(i===curStory?' on':'')+'" onclick="vibrateApp(\'light\');pickStory('+i+')">'+
-      '<div class="ring"><div class="inner"><img src="'+url+'" alt="" onerror="this.remove();this.parentNode.innerHTML=\'<span class=&quot;st-emoji&quot;>'+s.emoji+'</span>\'"/></div></div>'+
+      '<div class="ring"><div class="inner"><img src="'+url+'" alt="" onerror="var p=this.parentNode;if(p)p.innerHTML=\'<span class=&quot;st-emoji&quot;>'+s.emoji+'</span>\';"/></div></div>'+
       '<div class="st-lb">'+s.lb+'</div></div>';
   }).join('');
 }
