@@ -4,8 +4,10 @@
 Работает через Long Poll API сообщества (библиотека vk-api). Токен читается из
 VK_GROUP_TOKEN, либо стандартных BOT_TOKEN / VK_TOKEN. Обрабатывает входящие
 сообщения группы:
-- кнопки: «✨ Открыть фотостудию», «📸 Создать фото по селфи», «💰 Купить ✦»,
-  «🎁 Мой баланс»;
+- основная клавиатура с нативными кнопками open_app (открытие мини-приложения
+  по хэшам: старт, tariffs, animate) и текстовыми кнопками «💰 Мой баланс» /
+  «❓ Как это работает»;
+- inline-кнопка open_app «🚀 Запустить фотостудию» к приветствию и ответам;
 - при отправке селфи в чат — запускает генерацию через polza_core со списанием 1 ✦
   и отправляет готовое фото обратно (с возвратом 1 ✦ при ошибке API).
 Запускается в фоне из main.py (Long Poll цикл).
@@ -118,31 +120,46 @@ def _send_message(user_id: int, text: str, keyboard=None, inline=None) -> bool:
         return False
 
 
+def _app_button(label: str, hash_: str = "") -> dict:
+    """Кнопка типа open_app: открывает мини-приложение по хэшу (deep-link)."""
+    return {
+        "action": {
+            "type": "open_app",
+            "app_id": 54972547,
+            "owner_id": -244315916,
+            "label": label,
+            "hash": hash_,
+        }
+    }
+
+
 def _inline_open_keyboard() -> dict:
-    """Inline-кнопка открытия мини-приложения ИИ-фотостудии."""
+    """Inline-кнопка открытия мини-приложения ИИ-фотостудии (открывает стартовый экран)."""
     return {
         "one_time": False,
         "inline": True,
-        "buttons": [
-            [{"action": {"type": "open_link", "link": VK_APP_URL,
-                         "label": "🚀 Открыть ИИ-фотостудию"}}]
-        ],
+        "buttons": [_app_button("🚀 Запустить фотостудию")],
     }
 
 
 def _build_keyboard() -> dict:
-    """Основная клавиатура сообщества: открыть фотостудию / баланс и тарифы / помощь."""
+    """Основная клавиатура сообщества: нативные кнопки open_app и текстовые кнопки.
+
+    Ряд 1 — открыть фотостудию; ряд 2 — тарифы и «Оживить фото» (deep-link в приложение);
+    ряд 3 — баланс и «Как это работает» (текстовые, обрабатывает бот).
+    """
     kb = {}
     try:
         kb = {
             "one_time": False,
             "buttons": [
-                [{"action": {"type": "text", "label": "🎨 Открыть фотостудию",
-                             "payload": json.dumps({"cmd": "open"})}}],
-                [{"action": {"type": "text", "label": "💎 Баланс и тарифы",
-                             "payload": json.dumps({"cmd": "tariffs"})}},
-                 {"action": {"type": "text", "label": "❓ Помощь",
-                             "payload": json.dumps({"cmd": "help"})}}],
+                [_app_button("🎨 Открыть ИИ-фотостудию", "")],
+                [_app_button("💎 Тарифы и баланс", "tariffs"),
+                 _app_button("🎬 Оживить фото", "animate")],
+                [{"action": {"type": "text", "label": "💰 Мой баланс", "color": "secondary",
+                             "payload": json.dumps({"cmd": "balance"})}},
+                 {"action": {"type": "text", "label": "❓ Как это работает", "color": "secondary",
+                             "payload": json.dumps({"cmd": "how"})}}],
             ],
         }
     except Exception:
@@ -151,15 +168,13 @@ def _build_keyboard() -> dict:
 
 
 def _short_keyboard() -> dict:
+    """Компактная клавиатура для сообщений про недостаток ✦/завершение генерации."""
     return {
         "one_time": False,
         "buttons": [
-            [{"action": {"type": "text", "label": "🎨 Открыть фотостудию",
-                         "payload": json.dumps({"cmd": "open"})}},
-             {"action": {"type": "text", "label": "❓ Помощь",
-                         "payload": json.dumps({"cmd": "help"})}}],
-            [{"action": {"type": "text", "label": "💎 Баланс и тарифы",
-                         "payload": json.dumps({"cmd": "tariffs"})}}],
+            [_app_button("💎 Тарифы и баланс", "tariffs"),
+             {"action": {"type": "text", "label": "💰 Мой баланс", "color": "secondary",
+                         "payload": json.dumps({"cmd": "balance"})}}],
         ],
     }
 
@@ -238,11 +253,26 @@ def _handle_message(event):
         return
 
     if cmd in ("buy", "tariffs") or (text and ("куп" in text.lower() or "тариф" in text.lower()
-                                               or "цена" in text.lower() or "баланс" in text.lower())):
+                                               or "цена" in text.lower())):
         _send_message(user_id,
                       "💎 Пакеты ✦:\n• 💑 Пара + старт 6 ✦ — 590 ₽\n• 🎬 Живые видео 9:16 21 ✦ — 690 ₽\n"
                       "• ✨ Стандарт 20 ✦ — 990 ₽\n• 🔥 Хит / 30 образов 30 ✦ — 1 290 ₽\n\n"
-                      "Оплата через ЮKassa. Откройте фотостудию по кнопке →",
+                      "Оплата через ЮKassa. Тарифы и оплата — в приложении по кнопке ниже →",
+                      keyboard=_build_keyboard(), inline=inline)
+        return
+
+    if cmd == "balance" or (text and text.strip().lower() in ("мой баланс", "баланс")):
+        _send_message(user_id, _balance_text(user_id), keyboard=_build_keyboard(), inline=inline)
+        return
+
+    if cmd == "how" or (text and text.strip().lower() in ("как это работает", "как работает")):
+        _send_message(user_id,
+                      "❓ Как это работает «НейроФото»:\n\n"
+                      "• 📸 Загрузите своё фото в студию — выберите образ и получите себя в нём (1 ✦);\n"
+                      "• 💑 Парное фото — романтичный снимок с любимым человеком;\n"
+                      "• 🎬 Оживите фото — ваше селфи станет живым видео 9:16;\n"
+                      "• ✨ Редактор — одежда, локация, бьюти-ретушь, HD.\n\n"
+                      "Откройте студию по кнопке ниже →",
                       keyboard=_build_keyboard(), inline=inline)
         return
 
@@ -251,7 +281,7 @@ def _handle_message(event):
                       "❓ Помощь по «НейроФото»:\n\n"
                       "• 📸 Пришлите селфи в этот чат — создам журнальный образ (1 ✦);\n"
                       "• 🎨 Откройте мини-приложение по кнопке ниже — там больше стилей и видео;\n"
-                      "• 💎 Тарифы и оплата — по кнопке «Баланс и тарифы».",
+                      "• 💎 Тарифы и оплата — по кнопке «Тарифы и баланс».",
                       keyboard=_build_keyboard(), inline=inline)
         return
 
@@ -373,6 +403,13 @@ def _upload_and_send_photo(user_id: int, photo_bytes: bytes):
         logger.exception("upload photo")
         _refund_and_error(user_id)
 
+
+def _balance_text(user_id: int) -> str:
+    """Возвращает текст с текущим балансом ✦ пользователя из БД."""
+    user = db.get_or_create_user(user_id)
+    gens = int(user.get("gens_left") if user.get("gens_left") is not None else 0)
+    return (f"💰 Ваш баланс: <b>{gens} ✦</b>.\n\n"
+            "Пополнить ✦ можно по кнопке «Тарифы и баланс» или прямо в приложении 👇")
 
 async def _run_long_poll():
     """Основной цикл Long Poll: получает события сообщений группы."""

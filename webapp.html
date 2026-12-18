@@ -2829,7 +2829,19 @@ function startApp(){
     loadProfile();
     loadStyleCounters();
     twStart();
+    handleDeepLink();
   }catch(e){ console.error('NB init', e); try{ ensureRender(); }catch(e2){} }
+}
+/* ===== Deep-link из чата сообщества: кнопки open_app открывают приложение
+   по хэшу (#tariffs / #animate / #pair) — переходим сразу в нужный раздел. ===== */
+function handleDeepLink(){
+  try{
+    var h=(window.location.hash||'').replace(/^#/,'').trim().toLowerCase();
+    if(!h) return;
+    if(h==='tariffs'){ tab('tariffs'); }
+    else if(h==='animate'){ if(!CATALOG.length) buildCatalog(); openAnimateModal(); }
+    else if(h==='pair'){ openPairModal(); }
+  }catch(e){ console.error('deep-link', e); }
 }
 function startOnReady(){
   if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', startApp); }
