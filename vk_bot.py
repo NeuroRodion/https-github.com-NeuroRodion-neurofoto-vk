@@ -160,7 +160,8 @@ def _build_keyboard() -> dict:
 
     Используются только стандартные текстовые кнопки с цветами (primary /
     positive / secondary), которые ВКонтакте отображает всегда и везде.
-    Ряд 1 — открыть фотостудию; ряд 2 — тарифы и баланс; ряд 3 — оживить фото и помощь.
+    Ряд 1 — открыть фотостудию; ряд 2 — тренды TikTok; ряд 3 — тарифы и баланс;
+    ряд 4 — оживить фото и помощь.
     """
     kb = {}
     try:
@@ -169,6 +170,7 @@ def _build_keyboard() -> dict:
             "inline": False,
             "buttons": [
                 [_main_button("🎨 Открыть фотостудию", "primary")],
+                [_main_button("🔥 Тренды TikTok", "primary")],
                 [_main_button("💎 Тарифы и оплата", "positive"),
                  _main_button("💰 Мой баланс", "secondary")],
                 [_main_button("🎬 Оживить фото", "secondary"),
@@ -178,6 +180,35 @@ def _build_keyboard() -> dict:
     except Exception:
         pass
     return kb
+
+
+def _trends_keyboard() -> dict:
+    """Клавиатура выбора тренда: открывает мини-приложение по хэшу категории.
+
+    Ряд 1 — танцы; ряд 2 — пары; ряд 3 — 3D/арт и ASMR; ряд 4 — анимация фото;
+    ряд 5 — назад в меню.
+    """
+    return {
+        "one_time": False,
+        "inline": False,
+        "buttons": [
+            [_main_button("💃 Танцы и экшен", "primary")],
+            [_main_button("🤗 Объятия и пары", "primary")],
+            [_main_button("🧸 3D Pixar и Аниме", "secondary"),
+             _main_button("✨ ASMR и эффекты", "secondary")],
+            [_main_button("🎬 Оживить фото 9:16", "secondary")],
+            [_main_button("🔙 Назад в меню", "secondary")],
+        ],
+    }
+
+
+_TREND_MENU_LINKS = {
+    "💃 Танцы и экшен": "trends_dance",
+    "🤗 Объятия и пары": "pair",
+    "🧸 3D Pixar и Аниме": "trends_art",
+    "✨ ASMR и эффекты": "trends_asmr",
+    "🎬 Оживить фото 9:16": "animate",
+}
 
 
 def _short_keyboard() -> dict:
@@ -190,6 +221,34 @@ def _short_keyboard() -> dict:
                          "payload": json.dumps({"cmd": "balance"})}}],
         ],
     }
+
+
+def _paywall_keyboard() -> dict:
+    """Клавиатура Paywall: прямые кнопки перехода на оплату пакетов через ЮKassa.
+
+    Открывает мини-приложение на экране тарифов по хэшу #tariffs.
+    """
+    return {
+        "one_time": False,
+        "inline": False,
+        "buttons": [
+            [_app_button("💎 6 генераций — 590 ₽", "tariffs")],
+            [_app_button("🎬 21 генерация (Видео) — 690 ₽", "tariffs")],
+            [_app_button("🔥 30 генераций (Хит) — 1290 ₽", "tariffs")],
+            [{"action": {"type": "text", "label": "💰 Проверить баланс", "color": "secondary",
+                         "payload": json.dumps({"cmd": "balance"})}}],
+        ],
+    }
+
+
+_PAYWALL_TEXT = ("✨ Бесплатные генерации закончились!\n\n"
+                 "Чтобы продолжить создавать 8K-фотосессии и живые видео 9:16, "
+                 "пополните баланс удобным пакетом через ЮKassa 👇")
+
+
+def _send_paywall(user_id: int) -> None:
+    """Отправляет сообщение Paywall: бесплатные генерации закончились + кнопки оплаты."""
+    _send_message(user_id, _PAYWALL_TEXT, keyboard=_paywall_keyboard())
 
 
 def _parse_payload(obj) -> str:
@@ -255,6 +314,28 @@ def _handle_message(event):
                       "🎨 ИИ-фотостудия «НейроФото»!\n\nОткройте приложение и создавайте "
                       "глянцевые образы из вашего селфи и живые видео 9:16.",
                       keyboard=_build_keyboard(), inline=inline)
+        return
+
+    text_low = text.strip().lower()
+    # Меню трендов TikTok: подборка категорий с кнопками выбора тренда.
+    if cmd == "trends" or text_low in ("тренды tiktok", "тренды", "подборка трендов"):
+        _send_message(user_id,
+                      "🔥 Тренды TikTok!\n\nВыберите категорию — откроется мини-приложение "
+                      "с соответствующей подборкой трендов:",
+                      keyboard=_trends_keyboard())
+        return
+    if text in _TREND_MENU_LINKS:
+        # При нулевом балансе (не владелец) — показываем Paywall с оплатой.
+        u = db.get_or_create_user(user_id)
+        if int(u.get("gens_left") if u.get("gens_left") is not None else 0) < 1 and not db.is_admin(user_id):
+            _send_paywall(user_id)
+            return
+        _send_message(user_id,
+                      f"Открываю подборку «{text}» в студии →",
+                      inline={"inline": True, "buttons": [[_app_button(text, _TREND_MENU_LINKS[text])]]})
+        return
+    if text_low == "назад в меню" or cmd == "menu":
+        _send_message(user_id, "🎨 Главное меню «НейроФото»:", keyboard=_build_keyboard())
         return
 
     if cmd == "selphy" or (text and ("селфи" in text.lower() or "фото" in text.lower())):
@@ -349,14 +430,12 @@ def _handle_selfie(user_id: int, attachments):
     user = db.get_or_create_user(user_id)
     gens = int(user.get("gens_left") if user.get("gens_left") is not None else 0)
     if gens < 1 and not db.is_admin(user_id):
-        _send_message(user_id, "⚠️ Недостаточно ✦ на балансе. Приобретите пакет по кнопке «💰 Купить ✦».",
-                      keyboard=_short_keyboard())
+        _send_paywall(user_id)
         return
     # Списание 1 ✦
     new_gens = db.spend_gen(user_id)
     if new_gens <= 0 and not db.is_admin(user_id):
-        _send_message(user_id, "⚠️ Недостаточно ✦. Приобретите пакет по кнопке «💰 Купить ✦».",
-                      keyboard=_short_keyboard())
+        _send_paywall(user_id)
         return
     _send_message(user_id, f"🎨 Получил ваше селфи! Генерю журнальный образ (~15 сек)... "
                            f"(списано 1 ✦, остаток {new_gens} ✦)", keyboard=_short_keyboard())
@@ -416,9 +495,8 @@ def _upload_and_send_photo(user_id: int, photo_bytes: bytes):
                                    "random_id": int(time.time() * 1000)})
         u = db.get_user_by_id(user_id) or {}
         gens = int(u.get("gens_left") if u.get("gens_left") is not None else 0)
-        if gens == 0:
-            _send_message(user_id, "✨ Вы использовали последнюю ✦. Приобретите пакет, чтобы продолжить.",
-                          keyboard=_short_keyboard())
+        if gens == 0 and not db.is_admin(user_id):
+            _send_paywall(user_id)
     except Exception as exc:
         logger.exception("upload photo")
         _refund_and_error(user_id)

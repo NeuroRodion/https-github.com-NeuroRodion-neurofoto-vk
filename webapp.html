@@ -2833,7 +2833,17 @@ function startApp(){
   }catch(e){ console.error('NB init', e); try{ ensureRender(); }catch(e2){} }
 }
 /* ===== Deep-link из чата сообщества: кнопки open_app открывают приложение
-   по хэшу (#tariffs / #animate / #pair) — переходим сразу в нужный раздел. ===== */
+   по хэшу (#tariffs / #animate / #pair / #trends_*) — переходим сразу в нужный раздел. ===== */
+function applyTrendHash(h){
+  /* Открывает каталог и переключает фильтр на категорию трендов. */
+  if(!CATALOG.length) buildCatalog();
+  var cat='✨ Все образы';
+  if(h==='trends_dance') cat='🔥 Популярные';      /* танцы и экшен — популярное */
+  else if(h==='trends_art') cat='🎨 Арт и 3D';     /* 3D Pixar и Аниме */
+  else if(h==='trends_asmr') cat='✨ Все образы';   /* ASMR и эффекты */
+  tab('catalog');
+  setCat(cat);
+}
 function handleDeepLink(){
   try{
     var h=(window.location.hash||'').replace(/^#/,'').trim().toLowerCase();
@@ -2841,6 +2851,7 @@ function handleDeepLink(){
     if(h==='tariffs'){ tab('tariffs'); }
     else if(h==='animate'){ if(!CATALOG.length) buildCatalog(); openAnimateModal(); }
     else if(h==='pair'){ openPairModal(); }
+    else if(h==='trends_dance'||h==='trends_art'||h==='trends_asmr'){ applyTrendHash(h); }
   }catch(e){ console.error('deep-link', e); }
 }
 function startOnReady(){
