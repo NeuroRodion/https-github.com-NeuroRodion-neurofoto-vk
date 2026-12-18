@@ -102,7 +102,7 @@ def _send_message(user_id: int, text: str, keyboard=None, inline=None) -> bool:
                                             ensure_ascii=False)
         if inline:
             params["keyboard"] = json.dumps(inline if isinstance(inline, dict) else
-                                            {"one_time": False, "inline": True, "buttons": inline},
+                                            {"inline": True, "buttons": inline},
                                             ensure_ascii=False)
         resp = _vk_call("messages.send", params)
         ok = bool(resp)
@@ -141,9 +141,8 @@ def _app_button(label: str, hash_: str = "") -> dict:
 def _inline_open_keyboard() -> dict:
     """Inline-кнопка открытия мини-приложения ИИ-фотостудии (открывает стартовый экран)."""
     return {
-        "one_time": False,
         "inline": True,
-        "buttons": [_app_button("🚀 Запустить фотостудию")],
+        "buttons": [[_app_button("🚀 Запустить фотостудию")]],
     }
 
 
