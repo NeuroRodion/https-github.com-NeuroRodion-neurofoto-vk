@@ -56,9 +56,18 @@ _WEBAPP_DIR = os.path.dirname(os.path.abspath(__file__))
 _WEBAPP_FILE = os.path.join(_WEBAPP_DIR, "webapp.html")
 _INDEX_FILE = os.path.join(_WEBAPP_DIR, "index.html")
 _ASSETS_DIR = os.path.join(_WEBAPP_DIR, "webapp_assets")
-_CUSTOM_COVERS_DIR = os.path.join(_ASSETS_DIR, "custom_covers")
 _RESULTS_DIR = os.path.join(_ASSETS_DIR, "results")
 _WEBAPP_ORIGINAL = "webapp.html.tgcache"
+
+# Постоянная директория данных приложения. На Bothost в неё монтируется том,
+# поэтому загруженные через админку обложки НЕ стираются при перезапуске/деплое
+# контейнера. По умолчанию — /app/data (продакшн), переопределяется через DATA_DIR.
+_DATA_DIR = os.getenv("DATA_DIR", "").strip() or "/app/data"
+# Кастомные обложки, загруженные владельцем через админ-панель (приоритет выше
+# стандартных cover_*.jpg из webapp_assets/).
+_CUSTOM_COVERS_DIR = os.path.join(_DATA_DIR, "custom_covers")
+# Служебный файл с произвольными названиями слотов («Название образа» из админки).
+_CUSTOM_COVERS_META = os.path.join(_CUSTOM_COVERS_DIR, "_cover_names.json")
 
 _index_html_cache = None
 _index_html_mtime = 0
@@ -230,6 +239,7 @@ async def _api_webapp_profile(request):
         "is_admin": bool(admin),
         "unlimited": bool(admin),
         "custom_covers": _list_custom_covers(),
+        "custom_cover_names": _get_custom_cover_names(),
         "avg_rating": round(db.get_avg_rating(), 1),
         "reviews": [dict(r) for r in db.get_latest_reviews(5)],
         "history": db.get_user_history(user_id, 8),
@@ -254,6 +264,10 @@ async def _api_webapp_profile(request):
 
 
 def _list_custom_covers() -> dict:
+    """Возвращает обложки, загруженные владельцем через админку: {slot: url}.
+    Они лежат в постоянной DATA_DIR/custom_covers и поэтому переживают перезапуск
+    контейнера. Слоты, не перезагруженные через админку, сюда не попадают —
+    фронтенд сам подхватывает стандартную cover_*.jpg из webapp_assets."""
     result = {}
     try:
         if not os.path.isdir(_CUSTOM_COVERS_DIR):
@@ -261,11 +275,38 @@ def _list_custom_covers() -> dict:
         for fn in os.listdir(_CUSTOM_COVERS_DIR):
             if fn.startswith("cover_") and fn.endswith(".jpg"):
                 slot = fn[len("cover_"):-len(".jpg")]
-                if slot.isdigit():
+                if slot.isdigit() and int(slot) > 0:
                     result[int(slot)] = f"/static/custom_covers/{fn}"
     except Exception:
         pass
     return dict(sorted(result.items()))
+
+
+def _get_custom_cover_names() -> dict:
+    """Произвольные названия слотов («Название образа»), введённые через админку."""
+    try:
+        if os.path.isfile(_CUSTOM_COVERS_META):
+            with open(_CUSTOM_COVERS_META, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict):
+                return {k: v for k, v in data.items() if v}
+    except Exception:
+        pass
+    return {}
+
+
+def _set_custom_cover_name(slot: int, name: str):
+    """Сохраняет произвольное название слота в мете рядом с обложками (DATA_DIR)."""
+    if not name:
+        return
+    names = _get_custom_cover_names()
+    names[str(slot)] = str(name)[:60]
+    try:
+        os.makedirs(_CUSTOM_COVERS_DIR, exist_ok=True)
+        with open(_CUSTOM_COVERS_META, "w", encoding="utf-8") as f:
+            json.dump(names, f, ensure_ascii=False)
+    except Exception:
+        pass
 
 
 def _ensure_results_dir() -> str:
@@ -707,6 +748,7 @@ async def _api_webapp_admin_cover(request):
         return web.json_response({"ok": False, "error": "forbidden"}, status=403)
     slot = 0
     photo = None
+    name = ""
     try:
         reader = await request.multipart()
         while True:
@@ -715,6 +757,8 @@ async def _api_webapp_admin_cover(request):
                 break
             if part.name == "slot":
                 slot = int(await part.read())
+            elif part.name == "name":
+                name = (await part.read()).decode("utf-8", "ignore").strip()
             elif part.name == "photo":
                 photo = await part.read()
     except Exception:
@@ -725,6 +769,8 @@ async def _api_webapp_admin_cover(request):
         os.makedirs(_CUSTOM_COVERS_DIR, exist_ok=True)
         with open(os.path.join(_CUSTOM_COVERS_DIR, f"cover_{slot}.jpg"), "wb") as f:
             f.write(photo)
+        if name:
+            _set_custom_cover_name(slot, name)
     except Exception as exc:
         return web.json_response({"ok": False, "error": str(exc)}, status=500)
     return web.json_response({"ok": True})
@@ -742,6 +788,14 @@ async def _api_webapp_admin_cover_delete(request):
         path = os.path.join(_CUSTOM_COVERS_DIR, f"cover_{slot}.jpg")
         if os.path.isfile(path):
             os.remove(path)
+        names = _get_custom_cover_names()
+        if str(slot) in names:
+            names.pop(str(slot), None)
+            try:
+                with open(_CUSTOM_COVERS_META, "w", encoding="utf-8") as f:
+                    json.dump(names, f, ensure_ascii=False)
+            except Exception:
+                pass
     except Exception:
         pass
     return web.json_response({"ok": True})
@@ -749,9 +803,30 @@ async def _api_webapp_admin_cover_delete(request):
 
 async def _static_handler(request):
     filename = request.match_info.get("filename", "")
-    if not filename or "/" in filename or "\\" in filename or ".." in filename:
+    if not filename or ".." in filename or "\\" in filename or filename.startswith("/") or ":" in filename:
         return web.Response(status=404)
-    path = os.path.join(_ASSETS_DIR, filename)
+    norm = filename.replace("/", os.sep)
+    # Приоритет отдачи файлов: сначала постоянная DATA_DIR (загруженные через
+    # админку кастомные обложки, результаты), затем статические ассеты репозитория.
+    path = os.path.join(_DATA_DIR, norm)
+    if not os.path.isfile(path):
+        path = os.path.join(_ASSETS_DIR, norm)
+    # Совместимость со старым размещением: ранее обложки писались в webapp_assets/
+    # custom_covers/cover_N.jpg. Перечитываем оттуда, чтобы ранее загруженные файлы
+    # не потерялись при переходе на DATA_DIR.
+    if not os.path.isfile(path) and filename.startswith("custom_covers/"):
+        legacy = os.path.join(_ASSETS_DIR, "custom_covers", filename[len("custom_covers/"):].replace("/", os.sep))
+        if os.path.isfile(legacy):
+            path = legacy
+    # Кастомные обложки запрашиваются фронтендом как /static/custom_covers/cover_N.jpg.
+    # Если файла ещё нет (слот не перезагружался через админку), отдаём стандартную
+    # обложку cover_N.jpg из webapp_assets — так стандартные слоты не выглядят битыми,
+    # а кастомная картинка всегда имеет приоритет над ними.
+    if not os.path.isfile(path) and filename.startswith("custom_covers/cover_"):
+        fallback = filename[len("custom_covers/"):]
+        fallback_path = os.path.join(_ASSETS_DIR, fallback.replace("/", os.sep))
+        if os.path.isfile(fallback_path):
+            path = fallback_path
     if not os.path.isfile(path):
         return web.Response(status=404)
     try:
@@ -779,6 +854,14 @@ async def _health(request):
 def _init_all():
     db.init_db()
     logger.info("БД инициализирована: %s", db.DB_PATH)
+    # Постоянная директория кастомных обложек: создаём заранее, чтобы обложки,
+    # загруженные через админ-панель, надёжно сохранялись в DATA_DIR и переживали
+    # перезапуск контейнера.
+    try:
+        os.makedirs(_CUSTOM_COVERS_DIR, exist_ok=True)
+        logger.info("Каталог обложек: %s", _CUSTOM_COVERS_DIR)
+    except Exception as exc:
+        logger.warning("Не удалось создать каталог обложек %s: %s", _CUSTOM_COVERS_DIR, exc)
 
 
 def _start_vk_bot_background():
@@ -824,8 +907,11 @@ async def main():
     app.router.add_post("/yookassa/webhook", _yookassa_webhook)
     app.router.add_get("/health", _health)
     app.router.add_static("/webapp_assets", _ASSETS_DIR)
-    app.router.add_static("/static", _ASSETS_DIR)
-    app.router.add_get("/static/{filename}", _static_handler)
+    # /static/… целиком обслуживает _static_handler: он сначала ищет файл в постоянной
+    # DATA_DIR (кастомные обложки из админки, не стираются при рестарте), затем в
+    # результаты генерации (тоже в DATA_DIR) и в webapp_assets. Кастомные обложки
+    # имеют приоритет над стандартными cover_*.jpg.
+    app.router.add_get("/static/{filename:.+}", _static_handler)
     # API генерации фото/видео
     app.router.add_post("/api/webapp_run", _api_webapp_run)
     app.router.add_get("/api/webapp_status", _api_webapp_status)
