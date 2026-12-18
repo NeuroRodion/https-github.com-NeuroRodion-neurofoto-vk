@@ -13,17 +13,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
 <!-- CATALOG_SIZE: 11520 STYLES -->
 <style>
-  :root{--bg:#06060A;--bgdark:#06060A;--card:rgba(255,255,255,0.05);--card2:rgba(255,255,255,0.05);--acc:#6A6BFF;--accd:#3B2DFF;--acc2:#6A6BFF;--gold:#D9BA8A;--cham:linear-gradient(135deg,#EFD6A7 0%,#D9BA8A 55%,#B98D51 100%);--txt:#F4F1EA;--mut:#9a9aa6;--bd:rgba(255,255,255,0.1);--shadow:0 4px 18px rgba(0,0,0,.28);--navgrad:linear-gradient(135deg,#6A6BFF,#3B2DFF);--spring:cubic-bezier(0.22,1,0.36,1);}
+  :root{--bg:#07080C;--bgdark:#07080C;--card:rgba(255,255,255,0.04);--card2:rgba(255,255,255,0.04);--acc:#6366F1;--accd:#4f46e5;--acc2:#6366F1;--gold:#D9BA8A;--cham:linear-gradient(135deg,#EFD6A7 0%,#D9BA8A 55%,#B98D51 100%);--txt:#F4F1EA;--mut:#9a9aa6;--bd:rgba(255,255,255,0.08);--shadow:0 4px 18px rgba(0,0,0,.28);--navgrad:linear-gradient(135deg,#6366F1,#8B5CF6);--spring:cubic-bezier(0.22,1,0.36,1);}
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:'Manrope',-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,sans-serif;}
-  html,body{min-height:100vh;background:#06060A;}
-  body{background-color:var(--bg) !important;color:var(--txt);max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 44px)) 0 112px;overscroll-behavior-y:contain;background-image:radial-gradient(120% 60% at 85% -10%,rgba(106,107,255,.14),transparent 58%),radial-gradient(100% 55% at 5% 15%,rgba(217,186,138,.10),transparent 62%),radial-gradient(90% 70% at 50% 120%,rgba(59,45,255,.12),transparent 65%);background-attachment:fixed;}
-  .bar{position:sticky;top:calc(env(safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 44px));z-index:8;background:rgba(11,11,20,0.66);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);height:52px;display:flex;align-items:center;padding:0 14px;border-bottom:1px solid rgba(255,255,255,.08);}
+  html,body{min-height:100vh;background:#07080C;}
+  body{background-color:var(--bg) !important;color:var(--txt);max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 44px)) 0 112px;overscroll-behavior-y:contain;background-image:radial-gradient(115% 62% at 82% -12%,rgba(30,27,75,0.35),transparent 58%),radial-gradient(100% 52% at 2% 18%,rgba(99,102,241,0.14),transparent 60%),radial-gradient(90% 70% at 50% 120%,rgba(0,0,0,0),transparent 65%);background-attachment:fixed;}
+  .bar{position:sticky;top:calc(env(safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 44px));z-index:8;background:rgba(11,12,18,0.6);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);height:52px;display:flex;align-items:center;padding:0 14px;border-bottom:1px solid rgba(255,255,255,.07);}
   .top{display:flex;align-items:center;gap:10px;width:100%;}
   .brandGlow{display:flex;align-items:center;gap:9px;min-width:0;}
   .logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#EFD6A7,#D9BA8A);display:flex;align-items:center;justify-content:center;color:#0b0804;font-weight:800;font-size:10px;flex:none;box-shadow:0 6px 18px rgba(217,186,138,.35);}
   .ttl{font-size:14px;font-weight:800;white-space:nowrap;line-height:1;letter-spacing:-.2px;color:#F4F1EA;overflow:hidden;text-overflow:ellipsis;min-width:0;}
   .tright{margin-left:auto;display:flex;align-items:center;gap:7px;flex:none;}
-  .buyPill{display:flex;align-items:center;gap:5px;background:linear-gradient(135deg,#6A6BFF,#3B2DFF);border:1px solid rgba(255,255,255,.10);color:#fff;font-size:15px;font-weight:600;padding:11px 15px;border-radius:14px;cursor:pointer;white-space:nowrap;min-height:44px;box-shadow:0 6px 20px rgba(59,45,255,.35);}
+  .buyPill{display:flex;align-items:center;gap:5px;background:linear-gradient(135deg,#6366F1,#8B5CF6);border:1px solid rgba(255,255,255,.10);color:#fff;font-size:15px;font-weight:600;padding:11px 15px;border-radius:14px;cursor:pointer;white-space:nowrap;min-height:44px;box-shadow:0 6px 20px rgba(99,102,241,.35);}
   .balStars{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);color:#F3F4F6;font-size:12.5px;font-weight:600;padding:8px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;}
   .expandBtn{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);color:#8B93A1;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none;}
   .panel{padding:0 16px;}
@@ -35,7 +35,7 @@
   .row{background:var(--card);border-radius:16px;display:flex;align-items:center;gap:13px;padding:14px 16px;margin-bottom:11px;cursor:pointer;border:1px solid rgba(255,255,255,.08);transition:transform .25s var(--spring);}
   .row:active{transform:scale(.97);}
   .icbox{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none;color:#fff;}
-  .ic-blue{background:linear-gradient(135deg,#6A6BFF,#3B2DFF);}
+  .ic-blue{background:linear-gradient(135deg,#6366F1,#8B5CF6);}
   .ic-violet{background:linear-gradient(135deg,#5B7CBD,#7d8fbe);}
   .ic-pink{background:linear-gradient(135deg,#8a7087,#b58ba8);}
   .ic-orange{background:linear-gradient(135deg,#c07b4a,#d89766);}
@@ -59,8 +59,8 @@
   .stickyFilters::-webkit-scrollbar{display:none;}
   .stickyFilters .sfBtn{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:12px 17px;border-radius:13px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#d9dde3;font-size:14px;font-weight:600;cursor:pointer;transition:all .18s;white-space:nowrap;min-height:46px;}
   .stickyFilters .sfBtn:active{transform:scale(.96);}
-  .stickyFilters .sfBtn.on{background:var(--navgrad);border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(59,45,255,.42);}
-  .toTopBtn{position:fixed;right:16px;bottom:92px;z-index:50;background:linear-gradient(135deg,#6A6BFF,#3B2DFF);color:#fff;border:none;border-radius:999px;padding:12px 18px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(59,45,255,.4);display:none;align-items:center;gap:6px;}
+  .stickyFilters .sfBtn.on{background:var(--navgrad);border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(99,102,241,.42);}
+  .toTopBtn{position:fixed;right:16px;bottom:92px;z-index:50;background:linear-gradient(135deg,#6366F1,#8B5CF6);color:#fff;border:none;border-radius:999px;padding:12px 18px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(99,102,241,.4);display:none;align-items:center;gap:6px;}
   .toTopBtn.show{display:inline-flex;}
   .panel{scroll-margin-top:70px;}
   .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:none;}
@@ -77,19 +77,33 @@
   .qbInput input{flex:1;width:100%;min-width:0;background:transparent;border:none;outline:none;color:#fff;font-size:14px;padding:2px 0;}
   .qbInput input::placeholder{color:#5c6470;}
   .qbInput .caret{position:relative;}
-  .qbCreate{flex:none;background:var(--navgrad);border:none;color:#fff;font-size:15px;font-weight:700;padding:13px 15px;border-radius:12px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;justify-content:center;min-height:48px;box-shadow:0 8px 22px rgba(59,45,255,.35);}
+  .qbCreate{flex:none;background:var(--navgrad);border:none;color:#fff;font-size:15px;font-weight:700;padding:13px 15px;border-radius:12px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;justify-content:center;min-height:48px;box-shadow:0 8px 22px rgba(99,102,241,.35);}
   .qbCreate:active{transform:scale(.95);}
+
+  /* ===== Флагманский Hero-баннер на главном экране ===== */
+  .heroBanner{position:relative;overflow:hidden;border-radius:22px;height:215px;margin:12px 0 14px;border:1px solid rgba(255,255,255,0.12);box-shadow:0 10px 40px -6px rgba(99,102,241,0.45),0 18px 60px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.05);cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;}
+  .heroBanner:active{transform:scale(.985);}
+  .heroBanner .hb-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;}
+  .heroBanner .hb-grad{position:absolute;inset:0;z-index:1;background:linear-gradient(to top,rgba(7,8,12,0.94) 0%,rgba(7,8,12,0.55) 38%,rgba(7,8,12,0.12) 70%,rgba(7,8,12,0.25) 100%),radial-gradient(120% 60% at 85% -10%,rgba(99,102,241,0.28),transparent 55%);}
+  .heroBanner .hb-inner{position:relative;z-index:2;padding:15px 16px 14px;display:flex;flex-direction:column;gap:5px;align-items:flex-start;}
+  .hb-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(15,16,22,0.5);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.16);color:#F4F1EA;font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;border-radius:999px;padding:5px 11px;}
+  .hb-title{font-size:20px;font-weight:800;line-height:1.14;letter-spacing:-.3px;text-shadow:0 2px 12px rgba(0,0,0,.5);max-width:92%;}
+  .hb-sub{font-size:11.5px;font-weight:600;color:rgba(255,255,255,.88);text-shadow:0 1px 6px rgba(0,0,0,.5);line-height:1.3;}
+  .hb-row{display:flex;align-items:center;gap:9px;margin-top:3px;width:100%;justify-content:space-between;}
+  .hb-cta{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(135deg,#6366F1,#8B5CF6);border:none;color:#fff;font-size:13px;font-weight:800;border-radius:13px;padding:11px 16px;cursor:pointer;box-shadow:0 8px 24px rgba(99,102,241,.55);min-height:44px;}
+  .hb-cta:active{transform:scale(.96);}
+  .hb-hit{display:inline-flex;align-items:center;gap:3px;background:linear-gradient(135deg,rgba(217,186,138,.22),rgba(185,141,81,.18));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(217,186,138,.4);color:#F0D8AC;font-size:11px;font-weight:800;letter-spacing:.2px;border-radius:10px;padding:6px 10px;}
 
   /* Горизонтальная лента «сторис-кружков» */
   .storiesRail{display:flex;flex-direction:row;gap:12px;overflow-x:auto;padding:4px 2px 14px;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
   .story{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;}
   .story:active{transform:scale(.94);}
-  .story .ring{width:62px;height:62px;padding:3px;border-radius:50%;background:conic-gradient(from 180deg,#EFD6A7,#6A6BFF,#D9BA8A,#B98D51,#EFD6A7);}
+  .story .ring{width:62px;height:62px;padding:3px;border-radius:50%;background:conic-gradient(from 180deg,#EFD6A7,#6366F1,#D9BA8A,#B98D51,#EFD6A7);}
   .story .inner{position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;border:2px solid #0F1115;background:#181B22;}
   .story .inner img{width:100%;height:100%;object-fit:cover;}
   .story .inner .st-emoji{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;}
   .story .st-lb{font-size:10.5px;font-weight:600;color:#d9dde3;white-space:nowrap;max-width:70px;overflow:hidden;text-overflow:ellipsis;}
-  .story.on .ring{background:conic-gradient(from 180deg,#EFD6A7,#6A6BFF,#D9BA8A,#B98D51,#EFD6A7);box-shadow:0 0 14px rgba(106,107,255,.4);}
+  .story.on .ring{background:conic-gradient(from 180deg,#EFD6A7,#6366F1,#D9BA8A,#B98D51,#EFD6A7);box-shadow:0 0 14px rgba(99,102,241,.4);}
 
   /* Заголовок журнальной сетки */
   .magHead{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 12px;}
@@ -97,21 +111,23 @@
   .magHead .mh-see{font-size:12.5px;color:#7d8a9c;font-weight:600;cursor:pointer;}
 
   /* Плотная 2-колоночная журнальная сетка карточек */
-  .magGrid{display:grid;grid-template-columns:repeat(2, 1fr);gap:10px;}
-  .style-card{position:relative;border-radius:18px;overflow:hidden;cursor:pointer;aspect-ratio:3/4;border:1px solid rgba(255,255,255,.1);background:#181B22;}
+  .magGrid{display:grid;grid-template-columns:repeat(2, 1fr);gap:11px;}
+  .style-card{position:relative;border-radius:20px;overflow:hidden;cursor:pointer;aspect-ratio:3/4;border:1px solid rgba(255,255,255,0.09);background:#181B22;box-shadow:0 6px 20px -4px rgba(0,0,0,.5);transition:transform .25s var(--spring),box-shadow .25s;}
   .style-card:active{transform:scale(.97);}
   .style-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
-  .style-card .sc-grad{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.85) 0%,rgba(0,0,0,0.25) 55%,transparent 100%);pointer-events:none;}
+  .style-card .sc-grad{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.9) 0%,rgba(0,0,0,0.28) 55%,transparent 100%);pointer-events:none;}
   .style-card .sc-nm{position:absolute;left:12px;right:12px;bottom:16px;z-index:3;font-size:14px;font-weight:600;line-height:1.2;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);}
   .style-card .sc-tag{position:absolute;left:12px;top:12px;z-index:3;color:rgba(255,255,255,.92);font-size:9.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;background:rgba(20,22,28,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:4px 9px;}
-  .style-card .sc-cnt{position:absolute;left:12px;bottom:40px;z-index:3;color:rgba(255,255,255,.85);font-size:11px;font-weight:600;letter-spacing:.3px;}
+  .style-card .sc-rating{position:absolute;left:12px;bottom:38px;z-index:3;color:#F0D8AC;font-size:11.5px;font-weight:800;letter-spacing:.3px;text-shadow:0 1px 4px rgba(0,0,0,.6);}
+  .style-card .sc-cnt{position:absolute;right:10px;top:12px;z-index:3;background:rgba(15,17,21,0.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12);border-radius:999px;color:rgba(255,255,255,.9);font-size:11px;font-weight:700;letter-spacing:.2px;padding:3px 9px;}
 
   /* Сетка каталога — ровные 2 колонки, чистые отступы */
-  .grid{display:grid;grid-template-columns:repeat(2, 1fr);gap:10px;}
-  .tr{position:relative;border-radius:18px;overflow:hidden;cursor:pointer;aspect-ratio:3/4;color:#fff;border:1px solid rgba(255,255,255,.1);background:#181B22;}
+  .grid{display:grid;grid-template-columns:repeat(2, 1fr);gap:11px;}
+  .tr{position:relative;border-radius:20px;overflow:hidden;cursor:pointer;aspect-ratio:3/4;color:#fff;border:1px solid rgba(255,255,255,0.09);background:#181B22;box-shadow:0 6px 20px -4px rgba(0,0,0,.5);transition:transform .25s var(--spring),box-shadow .25s;}
   .tr:active{transform:scale(.97);}
   .tr .nm{position:absolute;left:12px;right:12px;bottom:14px;z-index:2;font-size:13.5px;font-weight:600;line-height:1.2;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55);}
-  /* Заглушка для стилей без загруженной обложки: тёмно-графитовая карточка с названием */
+  /* Золотой рейтинг на карточке каталога */
+  .tr .rating{position:absolute;left:12px;bottom:38px;z-index:2;color:#F0D8AC;font-size:11.5px;font-weight:800;letter-spacing:.3px;text-shadow:0 1px 4px rgba(0,0,0,.6);}
   .fav{position:absolute;top:9px;right:9px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3);z-index:2;color:#fff;transition:transform .15s;}
   .fav:active{transform:scale(.9);}
   .tr .pop{position:absolute;right:9px;bottom:9px;background:rgba(15,17,21,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#E8EFFC;font-size:10.5px;font-weight:600;border-radius:999px;padding:4px 9px;z-index:2;display:inline-flex;align-items:center;gap:3px;border:1px solid rgba(255,255,255,.12);}
@@ -138,7 +154,7 @@
   .g-sport{background:linear-gradient(150deg,#2a5248,#4f9480);}
   .g-studio{background:linear-gradient(150deg,#333a45,#7d8898);}
   .g-art{background:linear-gradient(150deg,#3d3357,#6a5488);}
-  .g-default{background:linear-gradient(150deg,#6A6BFF,#3B2DFF);}
+  .g-default{background:linear-gradient(150deg,#6366F1,#8B5CF6);}
 
 /* Конструктор — аккордеон */
   .acc{background:var(--card);border:1px solid var(--bd);border-radius:16px;overflow:hidden;margin-bottom:9px;}
@@ -194,7 +210,7 @@
   .pl{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px;}
   .pv2{font-size:17px;font-weight:700;}
   .planBadge{display:inline-block;background:rgba(59,130,246,.14);color:#A8C7FF;border-radius:999px;font-size:11px;font-weight:600;padding:4px 10px;margin-top:8px;}
-  .ref{background:rgba(106,107,255,.08);border:1px solid var(--bd);border-radius:12px;color:#C9C8FF;font-size:12.5px;font-weight:600;padding:11px;margin-top:11px;word-break:break-all;cursor:pointer;}
+  .ref{background:rgba(99,102,241,.08);border:1px solid var(--bd);border-radius:12px;color:#C9C8FF;font-size:12.5px;font-weight:600;padding:11px;margin-top:11px;word-break:break-all;cursor:pointer;}
   .tarr{display:flex;flex-direction:column;gap:10px;} 
 .rulesBody{font-size:13.5px;line-height:1.55;color:var(--txt);padding-bottom:14px;}
   /* Закреплённая кнопка приёма оферты: прижата к низу модального окна с плотной
@@ -209,16 +225,16 @@
   .tc .days{font-size:15px;font-weight:700;flex:1;} .tc .pr{font-size:14px;color:var(--acc);font-weight:700;}
   .tc .btn{background:var(--acc);color:#fff;border:none;border-radius:12px;padding:10px 13px;font-size:12.5px;font-weight:600;cursor:pointer;flex:none;}
   .payrow{display:none;align-items:center;gap:12px;margin-top:12px;}
-  .pay{flex:1;background:rgba(106,107,255,.10);border:1px solid rgba(106,107,255,.3);border-radius:13px;color:#C9C8FF;font-size:12.5px;font-weight:600;padding:11px;cursor:pointer;word-break:break-all;text-decoration:none;text-align:center;}
+  .pay{flex:1;background:rgba(99,102,241,.10);border:1px solid rgba(99,102,241,.3);border-radius:13px;color:#C9C8FF;font-size:12.5px;font-weight:600;padding:11px;cursor:pointer;word-break:break-all;text-decoration:none;text-align:center;}
 
   /* Плавающая стеклянная нижняя панель (Floating Dock — 6 вкладок) */
   .nav{position:fixed;bottom:0;left:0;right:0;margin:0 auto;max-width:480px;z-index:999;padding:10px 14px calc(14px + env(safe-area-inset-bottom));}
-  .dock{display:grid;grid-template-columns:repeat(6,1fr);align-items:center;gap:2px;background:rgba(20,22,30,0.72);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.1);border-radius:26px;height:64px;padding:6px 7px;box-shadow:0 -6px 24px rgba(0,0,0,.35);}
+  .dock{display:grid;grid-template-columns:repeat(6,1fr);align-items:center;gap:2px;background:rgba(18,20,28,0.72);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,0.1);border-radius:26px;height:64px;padding:6px 7px;box-shadow:0 -8px 34px rgba(0,0,0,.42),inset 0 0 0 1px rgba(255,255,255,.04);}
   .navItem{flex:1;min-width:0;height:52px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#7d8591;cursor:pointer;transition:all .28s var(--spring);background:transparent;border:none;padding:0 2px;}
   .navItem .ni-ic{font-size:19px;line-height:1;pointer-events:none;flex-shrink:0;}
   .navItem .ni-lb{font-size:10px;font-weight:600;white-space:nowrap;letter-spacing:.2px;pointer-events:none;max-width:100%;text-align:center;}
   .navItem:active{transform:scale(.94);}
-  .navItem.on{color:#fff;background:linear-gradient(135deg,rgba(106,107,255,.24),rgba(59,45,255,.18));box-shadow:inset 0 0 0 1px rgba(106,107,255,.32);}
+  .navItem.on{color:#fff;background:linear-gradient(135deg,rgba(99,102,241,.24),rgba(99,102,241,.18));box-shadow:inset 0 0 0 1px rgba(99,102,241,.32);}
 
   /* Модалка */
   .modal{position:fixed;inset:0;z-index:2000;background:rgba(5,6,9,.72);backdrop-filter:blur(8px);display:none;align-items:flex-end;justify-content:center;}
@@ -253,6 +269,15 @@
   .pairUpload .p-sub{font-size:10.5px;color:var(--mut);}
   .pairUpload img.thumb{width:100%;height:120px;object-fit:cover;border-radius:9px;flex:none;}
   .pairCost{font-size:11.5px;color:var(--mut);margin:2px 0 0;text-align:center;}
+  /* ⭐ Фото со звездой */
+  .starDesc{font-size:13px;color:var(--mut);line-height:1.45;}
+  .starDuel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;}
+  .starUpload{position:relative;overflow:hidden;border:1.5px dashed rgba(255,255,255,.22);border-radius:14px;background:rgba(255,255,255,.03);color:#9aa3b0;text-align:center;padding:14px 8px;cursor:pointer;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:border-color .2s;}
+  .starUpload.hasImg{border-style:solid;border-color:var(--acc2);display:flex;flex-direction:column;}
+  .starUpload .p-ic{font-size:22px;}
+  .starUpload .p-lb{font-size:12px;font-weight:600;line-height:1.2;}
+  .starUpload .p-sub{font-size:10.5px;color:var(--mut);}
+  .starUpload img.thumb{width:100%;height:110px;object-fit:cover;border-radius:9px;flex:none;}
   .inp{background:#15181f;border:1px solid rgba(255,255,255,.08);border-radius:14px;font-size:14px;padding:13px;outline:none;width:100%;color:#fff;}
   .inp:focus{border-color:var(--acc2);}
   .field{margin-top:11px;}
@@ -266,10 +291,10 @@
   .loadSub{font-size:13px;color:var(--mut);margin-bottom:26px;}
   .pct{font-size:58px;font-weight:600;color:#A8C7FF;letter-spacing:-2px;margin-bottom:14px;font-variant-numeric:tabular-nums;}
   .pbar{width:100%;height:6px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;position:relative;margin-bottom:28px;}
-  .pbar .fill{position:absolute;top:0;left:0;height:100%;border-radius:999px;width:0%;transition:width .3s ease;background:linear-gradient(90deg,#6A6BFF,#D9BA8A);overflow:hidden;}
+  .pbar .fill{position:absolute;top:0;left:0;height:100%;border-radius:999px;width:0%;transition:width .3s ease;background:linear-gradient(90deg,#6366F1,#D9BA8A);overflow:hidden;}
   .pbar .fill::after{content:'';position:absolute;top:0;left:-60%;height:100%;width:40%;border-radius:999px;background:linear-gradient(105deg,transparent,rgba(255,255,255,.35),transparent);animation:shimmer 1.6s infinite;}
   @keyframes shimmer{0%{left:-60%}100%{left:130%}}
-  .loadSpinner{width:52px;height:52px;margin:0 auto 18px;border-radius:50%;border:4px solid rgba(255,255,255,.14);border-top-color:#6A6BFF;animation:spin 1s linear infinite;}
+  .loadSpinner{width:52px;height:52px;margin:0 auto 18px;border-radius:50%;border:4px solid rgba(255,255,255,.14);border-top-color:#6366F1;animation:spin 1s linear infinite;}
   @keyframes spin{to{transform:rotate(360deg)}}
   .stageBox{display:flex;flex-direction:column;gap:9px;text-align:left;margin-bottom:20px;}
   .stage{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:13px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#9fb0c6;}
@@ -288,7 +313,7 @@
   .resImg{width:100%;height:auto;max-height:50vh;object-fit:contain;display:block;margin:0 auto;background:#0F1115;}
 
   /* ===== Профиль: баланс-карточка ===== */
-  .balCard{background:linear-gradient(135deg,#3B2DFF,#6A6BFF 55%,#8a86FF);border-radius:16px;padding:18px 18px 16px;margin:2px 0 14px;color:#fff;overflow:hidden;box-shadow:inset 0 0 40px rgba(239,214,167,.16), 0 12px 32px rgba(59,45,255,.3);}
+  .balCard{background:linear-gradient(135deg,#4F46E5,#6366F1 55%,#8B5CF6);border-radius:16px;padding:18px 18px 16px;margin:2px 0 14px;color:#fff;overflow:hidden;box-shadow:inset 0 0 40px rgba(239,214,167,.16), 0 12px 32px rgba(99,102,241,.3);}
   .balTop{display:flex;align-items:center;justify-content:space-between;gap:10px;}
   .balUser{display:flex;align-items:center;gap:12px;}
   .avatarBal{background:rgba(255,255,255,.2);}
@@ -300,7 +325,7 @@
   .adminCoverBtn{width:100%;background:#2a3140;border:1px solid rgba(255,255,255,.08);border-radius:16px;color:#dce0e6;font-size:14px;font-weight:600;padding:15px;cursor:pointer;}
   .adminCoversGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px;height:auto;max-height:none;overflow:visible;}
   .adminCoversGrid .acSlot{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;cursor:pointer;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,.08);}
-  .adminCoversGrid .acSlot.on{border-color:#6A6BFF;box-shadow:0 0 0 1px rgba(106,107,255,.42);}
+  .adminCoversGrid .acSlot.on{border-color:#6366F1;box-shadow:0 0 0 1px rgba(99,102,241,.42);}
   .adminCoversGrid .acSlot .acEmptyLb{color:#7f8794;font-weight:500;}
   .adminCoversGrid .acSlot .acImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
   .adminCoversGrid .acSlot .acMeta{position:absolute;left:0;right:0;bottom:0;z-index:2;background:linear-gradient(180deg,rgba(17,19,24,0),rgba(17,19,24,.78));padding:20px 8px 7px;display:flex;flex-direction:column;gap:2px;}
@@ -342,7 +367,7 @@
   .editorTools{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px;}
   .etBtn{background:#15181f;color:#FFFFFF;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px 12px;text-align:center;font-size:13px;font-weight:600;cursor:pointer;transition:border-color .2s,background .2s;}
   .etBtn:active{transform:scale(.97);}
-  .etBtn.on{background:rgba(106,107,255,.16);border-color:#6A6BFF;color:#C9C8FF;}
+  .etBtn.on{background:rgba(99,102,241,.16);border-color:#6366F1;color:#C9C8FF;}
   .toolsSheet .h2, .toolsSheet .subtitle{color:#FFFFFF;}
   .toolsSheet .subtitle{color:#9db0d4;}
   .baWrap{margin-top:16px;}
@@ -392,7 +417,7 @@
   .tariffCard .t-old{font-size:11px;color:#8b93a1;text-decoration:line-through;margin-left:4px;}
   .tariffCard .t-badge{position:absolute;top:-8px;right:8px;background:rgba(217,186,138,.16);border:1px solid rgba(217,186,138,.5);color:#EFD6A7;font-size:9px;font-weight:600;letter-spacing:.4px;padding:3px 8px;border-radius:999px;}
   .tariffCard .sel-badge{display:none;}
-  .tariffCard.sel{border:2px solid #6A6BFF;background:rgba(106,107,255,.14);}
+  .tariffCard.sel{border:2px solid #6366F1;background:rgba(99,102,241,.14);}
   .tariffCard.sel .sel-badge{display:inline-block;position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#EFD6A7,#D9BA8A);color:#0b0804;font-size:9px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap;letter-spacing:.3px;}
   .tariffCard.sel .t-badge{display:none;}
   .pg-card{pointer-events:none;}
@@ -472,6 +497,21 @@
 
   <div class="storiesRail" id="storiesRail"></div>
 
+  <!-- ⚡ Флагманский Hero-баннер -->
+  <div class="heroBanner" id="heroBanner" onclick="vibrateApp('light');heroAction()">
+    <img class="hb-bg" id="heroBg" src="/webapp_assets/cover_0.jpg" alt="" onerror="if(this.src.indexOf('cover_0')>=0)this.src='/webapp_assets/cover_1.jpg';"/>
+    <div class="hb-grad"></div>
+    <div class="hb-inner">
+      <span class="hb-badge">✨ ИИ-ФОТОСТУДИЯ 8K</span>
+      <div class="hb-title">Глянцевая фотосессия из 1 селфи за 15 секунд</div>
+      <div class="hb-sub">Тренды TikTok, фото со звездой и живые видео 9:16</div>
+      <div class="hb-row">
+        <button class="hb-cta" onclick="event.stopPropagation();vibrateApp('light');document.getElementById('home_photo').click()">📸 Создать образ</button>
+        <span class="hb-hit">★ 5.0 · ХИТ</span>
+      </div>
+    </div>
+  </div>
+
   <!-- Быстрые режимы: Фото-образы / Парное / Оживить / Редактор -->
   <div class="modeGrid">
     <button class="modeBtn" onclick="vibrateApp('light');tab('catalog')"><span class="m-ic">📸</span><span class="m-t">Фото-образы</span></button>
@@ -504,7 +544,7 @@
   <div class="subtitle">Оплата пакетов генераций в рублях через ЮKassa.</div>
   <div class="tariffGrid" id="tariffScroll"></div>
   <label style="display:flex;align-items:flex-start;gap:8px;margin:14px 2px 2px;font-size:12.5px;line-height:1.45;color:var(--mut,#aebbd6);cursor:pointer;">
-    <input type="checkbox" id="agreeOffer" checked style="width:18px;height:18px;flex:0 0 auto;margin-top:1px;accent-color:#6A6BFF;"/>
+    <input type="checkbox" id="agreeOffer" checked style="width:18px;height:18px;flex:0 0 auto;margin-top:1px;accent-color:#6366F1;"/>
     <span>Я согласен с условиями <a href="javascript:void(0)" onclick="openRules()" style="color:#C9C8FF;text-decoration:underline;">Публичной оферты</a> и <a href="javascript:void(0)" onclick="openRules()" style="color:#C9C8FF;text-decoration:underline;">Политикой обработки ПДн</a></span>
   </label>
   <button class="big" id="payBtn" style="margin-top:10px;" onclick="paySelected()">Оплатить 1 290 ₽ через ЮKassa</button>
@@ -869,6 +909,37 @@
   </div>
 </div>
 
+<!-- ⭐ Фото со звездой -->
+<div class="modal" id="starModal">
+  <div class="sheet">
+    <span class="backlink" onclick="closeStarModal()">← Назад</span>
+    <div class="styleHero">
+      <img class="stylePreview" id="starPreview" src="" alt=""/>
+      <span class="coverHint">🖼 нажмите — на весь экран</span>
+    </div>
+    <div class="styleTitle" id="starTitle"></div>
+    <div class="styleDesc" id="starDesc"></div>
+    <div class="stylePrompt" id="starPrompt"></div>
+    <div class="starDuel">
+      <div class="starUpload" id="starUpload1" onclick="document.getElementById('starFile1').click()">
+        <div class="p-ic">🤳</div>
+        <div class="p-lb">Ваше селфи</div>
+        <div class="p-sub">нажмите, чтобы выбрать</div>
+      </div>
+      <div class="starUpload" id="starUpload2" onclick="document.getElementById('starFile2').click()">
+        <div class="p-ic">🌟</div>
+        <div class="p-lb">Фото звезды (необязательно)</div>
+        <div class="p-sub">или опишите кумира</div>
+      </div>
+    </div>
+    <input type="file" id="starFile1" accept="image/*" style="display:none" onchange="onStarFile(0,this)"/>
+    <input type="file" id="starFile2" accept="image/*" style="display:none" onchange="onStarFile(1,this)"/>
+    <div class="field" style="margin-top:14px;"><label>С кем сфоткаться (имя или внешность кумира, необязательно)</label><input class="inp" id="starName" placeholder="Например: с молодым Брэдом Питтом"/></div>
+    <div class="starDesc" style="margin-top:12px;">Загрузите 1 своё селфи и, при желании, фото звезды или опишите кумира — получите совместное фото с ним.</div>
+    <button class="big cutmBtn" onclick="goStar()">Создать фото со звездой (1 ✦)</button>
+  </div>
+</div>
+
 <!-- 🎬 Режим «Оживить фото» / «Тренды 9:16» -->
 <div class="modal" id="animateModal">
   <div class="sheet">
@@ -1162,7 +1233,7 @@ var HEROES = [
   {icon:'🎂', g:'g-birthday', sub:'торт, свечи, конфетти', prompt:'праздничное фото, девушка с тортом и 25 свечами, конфетти, тёплый свет'}
 ];
 /* ===== Каталог карточек: 50 уникальных стилей, по 1 карточке на обложку cover_0..cover_49 ===== */
-var CATS7 = ['✨ Все образы', '🔥 Популярные', '❄️ Зима и праздник', '🎂 День рождения', '🚗 Авто и люкс', '💑 Любовь и пары', '💼 Бизнес и студии', '🎬 Кино и ретро', '🎨 Арт и 3D', '⭐ Звезда' ];
+var CATS7 = ['✨ Все образы', '🔥 Популярные', '🔥 Тренды TikTok', '⭐ Звезда', '❄️ Зима и праздник', '🎂 День рождения', '🚗 Авто и люкс', '💑 Любовь и пары', '💼 Бизнес и студии', '🎬 Кино и ретро', '🎨 Арт и 3D' ];
 var QUICK_FILTERS = [
   {label:'Все', cat:'✨ Все образы'},
   {label:'🔥 Хит', cat:'🔥 Популярные'},
@@ -1227,7 +1298,35 @@ var STYLES50 = [
 {n:'На красной дорожке со звездой кино',cats:['⭐ Звезда'],s:'премьера и кино',noCover:true,pr:'red carpet premiere photo, person in elegant evening wear walking next to a world-famous movie star, camera flashes, paparazzi lights, glamorous Hollywood evening mood, cinematic wide portrait'},
 {n:'За кулисами концерта с поп-звездой',cats:['⭐ Звезда'],s:'концерт и сцена',noCover:true,pr:'backstage concert photo with a famous pop star, warm stage lights, casual friendly moment, guitar and stage equipment behind, energetic live music atmosphere, cinematic portrait'},
 {n:'На стадионе со звездой футбола',cats:['⭐ Звезда'],s:'стадион и спорт',noCover:true,pr:'on the pitch with a world-famous football star, huge stadium crowd in the background, green grass and floodlights, excited fans holding scarves, vibrant sports excitement mood, cinematic portrait'},
-{n:'В студии со звездой музыки',cats:['⭐ Звезда'],s:'студия и запись',noCover:true,pr:'in a professional music recording studio with a famous music star, microphone and mixing console, warm neon accent light, relaxed creative mood, editorial music portrait'}
+{n:'В студии со звездой музыки',cats:['⭐ Звезда'],s:'студия и запись',noCover:true,pr:'in a professional music recording studio with a famous music star, microphone and mixing console, warm neon accent light, relaxed creative mood, editorial music portrait'},
+  {n:'📸 Селфи на красной дорожке с кинозвездой',cats:['⭐ Звезда'],s:'Звезда и кино',cvr:19,pr:'red carpet premiere selfie next to a world-famous movie star, elegant evening wear, camera flashes and paparazzi lights, glamorous Hollywood night mood, cinematic portrait'},
+  {n:'🚘 Вечерний кадр в Maybach с поп-иконой',cats:['⭐ Звезда'],s:'поп-икона и авто',cvr:20,pr:'evening shot standing by a black luxury Maybach with a famous pop icon, city neon night light, premium celebrity lifestyle, glossy cinematic portrait'},
+  {n:'🎤 VIP-бэкстейдж концерта с любимым артистом',cats:['⭐ Звезда'],s:'концерт и сцена',cvr:21,pr:'VIP backstage at a big concert with my favorite artist, warm stage lights, casual friendly moment, instruments and stage gear behind, energetic live music mood, cinematic portrait'},
+  {n:'☕ Кофе на террасе в Париже со звездой кино',cats:['⭐ Звезда'],s:'париж и кофе',cvr:22,pr:'cozy coffee on a Parisian terrace with a movie star, Eiffel Tower view, soft natural morning light, chic casual celebrity vibe, editorial travel portrait'},
+  {n:'🎬 На съёмочной площадке блокбастера со звездой',cats:['⭐ Звезда'],s:'киноплощадка',cvr:23,pr:'on the set of a blockbuster movie with a famous actor, film cameras and crew lights, dramatic cinematic atmosphere, exciting behind-the-scenes mood, portrait'},
+  {n:'🥂 Закрытая вечеринка на яхте со знаменитостями',cats:['⭐ Звезда'],s:'яхта и вечеринка',cvr:24,pr:'private party on a luxury yacht at sunset with celebrities, champagne glasses, golden sea and sky, elegant evening wear, exclusive glamorous mood, portrait'},
+  {n:'🏀 VIP-ложа матча рядом со звездой спорта',cats:['⭐ Звезда'],s:'спорт и стадион',cvr:25,pr:'VIP box seat at a big match right next to a sports superstar, packed stadium lights, excitement and energy, premium sports experience, cinematic portrait'},
+  {n:'🎄 Новогоднее селфи на вечеринке 2027 со звездой',cats:['⭐ Звезда'],s:'праздник и 2027',cvr:26,pr:'new year selfie at a 2027 party with a celebrity, festive garlands and confetti, warm twinkling lights, joyful holiday mood, cinematic portrait'},
+  {n:'💃 Вирусный танец на закате',cats:['🔥 Тренды TikTok'],s:'танец и закат',cvr:0,pr:'viral dance trend at golden hour on a beach, silhouette dancing joyfully, warm sunset glow, energetic viral TikTok vibe, cinematic vertical portrait'},
+  {n:'🤗 Объятия с собой из детства',cats:['🔥 Тренды TikTok'],s:'флешбэк и уют',cvr:1,pr:'emotional TikTok trend hugging your childhood self, two versions of one person embracing, warm nostalgic soft light, tender heartwarming mood, cinematic portrait'},
+  {n:'🧸 3D-игрушка в коробке Pixar',cats:['🔥 Тренды TikTok'],s:'3D и Pixar',cvr:2,pr:'cute 3D Pixar-style toy character sitting in a gift box, playful packaging, soft warm studio light, adorable friendly render, viral toy-trend portrait'},
+  {n:'✨ ASMR-магия и левитация',cats:['🔥 Тренды TikTok'],s:'ASMR и эффекты',cvr:4,pr:'magical ASMR levitation photo, person floating with sparkles and soft white light, dreamy ethereal atmosphere, gentle glow, mystical viral portrait'},
+  {n:'🎬 Кадр из голливудского блокбастера',cats:['🔥 Тренды TikTok'],s:'кино и экшен',cvr:5,pr:'dramatic Hollywood blockbuster movie-frame scene, cinematic color grade, epic action lighting, director mood, stunning viral cinematic portrait'},
+  {n:'👑 Королевский люкс Old Money',cats:['🔥 Тренды TikTok'],s:'люкс и стиль',cvr:6,pr:'royal Old Money luxury portrait, elegant tailoring, gold accents and vintage interior, refined premium heritage mood, sophisticated viral trend portrait'},
+  {n:'🌌 Неоновый киберпанк 2077',cats:['🔥 Тренды TikTok'],s:'киберпанк и неон',cvr:7,pr:'neon cyberpunk 2077 look at night, cyan and magenta light, rain reflections, futuristic tech glow, moody sci-fi viral portrait'},
+  {n:'❄️ Зимняя сказка в огнях гирлянд',cats:['🔥 Тренды TikTok'],s:'зима и гирлянды',cvr:8,pr:'winter fairytale among warm glowing garlands, falling snow and festive lights, cozy magic, joyful holiday viral mood, cinematic portrait'},
+  {n:'💑 Романтический закат вдвоём',cats:['🔥 Тренды TikTok'],s:'романтика и закат',cvr:9,pr:'romantic couple at sunset, warm golden embrace, dreamy viral romantic mood, cinematic portrait'},
+  {n:'📸 Обложка журнала Vogue',cats:['🔥 Тренды TikTok'],s:'мода и глянец',cvr:10,pr:'high-fashion Vogue magazine cover portrait, editorial styling, dramatic studio beauty light, confident supermodel pose, glamorous viral trend portrait'},
+  {n:'🐾 Милый 3D-персонаж',cats:['🔥 Тренды TikTok'],s:'3D и персонаж',cvr:3,pr:'adorable fluffy 3D cartoon character with big friendly eyes, soft pastel palette, cute pose, warm playful render, viral cuddly trend portrait'},
+  {n:'🚀 Космическая одиссея 8K',cats:['🔥 Тренды TikTok'],s:'космос и sci-fi',cvr:24,pr:'epic space odyssey portrait, astronaut in a starfield with a glowing planet, ultra-detailed 8K sci-fi look, awe-inspiring cosmic viral mood, cinematic portrait'},
+  {n:'Пара на берегу океана на закате',cats:['💑 Любовь и пары'],s:'пляж и закат',cvr:5,pr:'romantic couple on an ocean shore at sunset, gentle waves and warm golden light, loving embrace, dreamy beach mood, couple portrait'},
+  {n:'Пара за ужином при свечах',cats:['💑 Любовь и пары'],s:'ужин и свечи',cvr:9,pr:'intimate candlelight dinner for two, warm flickering light, elegant table setting, soft loving gazes, romantic couple portrait'},
+  {n:'Пара у новогодней ёлки',cats:['💑 Любовь и пары'],s:'праздник и уют',cvr:8,pr:'happy couple by a decorated new year tree, warm fairy lights, cozy sweaters, joyful celebration together, festive couple portrait'},
+  {n:'Пара в премиум-авто на ночной дороге',cats:['💑 Любовь и пары'],s:'люкс и авто',cvr:7,pr:'stylish couple in a luxury car on a neon night road, cinematic reflections, premium couple lifestyle, glamorous portrait'},
+  {n:'Пара в кофейне за разговором',cats:['💑 Любовь и пары'],s:'кафе и уют',cvr:3,pr:'couple in a cozy café laughing over coffee, warm window light, candid natural moment, affectionate couple portrait'},
+  {n:'Пара на колесе обозрения',cats:['💑 Любовь и пары'],s:'город и высота',cvr:10,pr:'couple in a ferris wheel cabin overlooking a glittering city at dusk, warm sunset glow, romantic high-above-the-city moment, couple portrait'},
+  {n:'Пара на фоне достопримечательностей',cats:['💑 Любовь и пары'],s:'путешествие',cvr:2,pr:'couple traveling in front of a famous landmark, golden hour, excited and happy, carefree travel couple portrait'},
+  {n:'Пара в танце на крыше',cats:['💑 Любовь и пары'],s:'танец и закат',cvr:0,pr:'couple slow-dancing on a rooftop terrace at sunset, city skyline below, warm glowing sky, graceful romantic embrace, cinematic couple portrait'}
 ];
 
 var coverIdx = 0;
@@ -1235,7 +1334,7 @@ var COVER_COUNT = 50; // 50 обложек cover_0.jpg .. cover_49.jpg
 function coverUrl(i){ return '/static/custom_covers/cover_' + (i % COVER_COUNT) + '.jpg'; }
 /* Премиум-градиент по категории + подзаголовок */
 function catGrad(cat){
-  var m={'🔥 Популярные':'g-default','🔥 Хиты и тренды':'g-default','❄️ Зима и праздник':'g-winter','🎂 День рождения':'g-birthday','🚗 Авто и люкс':'g-auto','💑 Любовь и пары':'g-couple','💼 Бизнес и студии':'g-studio','🎬 Кино и ретро':'g-tiktok','🎨 Арт и 3D':'g-art','⭐ Звезда':'g-star'};
+  var m={'🔥 Популярные':'g-default','🔥 Тренды TikTok':'g-tiktok','🔥 Хиты и тренды':'g-default','❄️ Зима и праздник':'g-winter','🎂 День рождения':'g-birthday','🚗 Авто и люкс':'g-auto','💑 Любовь и пары':'g-couple','💼 Бизнес и студии':'g-studio','🎬 Кино и ретро':'g-tiktok','🎨 Арт и 3D':'g-art','⭐ Звезда':'g-star'};
   return m[cat]||'g-default';
 }
 function catIcon(cat, name){
@@ -1243,11 +1342,11 @@ function catIcon(cat, name){
   return null;
 }
 function catSub(cat){
-  var m={'🔥 Популярные':'популярные стили','🔥 Хиты и тренды':'популярные стили','❄️ Зима и праздник':'уют и снег','🎂 День рождения':'торт и свечи','🚗 Авто и люкс':'роскошь','💑 Любовь и пары':'романтика','💼 Бизнес и студии':'профессионально','🎬 Кино и ретро':'винтаж и кадры','🎨 Арт и 3D':'творчество','⭐ Звезда':'история со звездой'};
+  var m={'🔥 Популярные':'популярные стили','🔥 Тренды TikTok':'вирусные тренды','🔥 Хиты и тренды':'популярные стили','❄️ Зима и праздник':'уют и снег','🎂 День рождения':'торт и свечи','🚗 Авто и люкс':'роскошь','💑 Любовь и пары':'романтика','💼 Бизнес и студии':'профессионально','🎬 Кино и ретро':'винтаж и кадры','🎨 Арт и 3D':'творчество','⭐ Звезда':'история со звездой'};
   return m[cat]||'стиль НейроФото';
 }
 function catTag(cat){
-  var m={'🔥 Популярные':'ХИТ','🔥 Хиты и тренды':'ХИТ','❄️ Зима и праздник':'ЗИМА','🎂 День рождения':'ПРАЗДНИК','🚗 Авто и люкс':'ЛЮКС','💑 Любовь и пары':'ПАРА','💼 Бизнес и студии':'СТУДИЯ','🎬 Кино и ретро':'РЕТРО','🎨 Арт и 3D':'АРТ','⭐ Звезда':'ЗВЕЗДА'};
+  var m={'🔥 Популярные':'ХИТ','🔥 Тренды TikTok':'ТРЕНД','🔥 Хиты и тренды':'ХИТ','❄️ Зима и праздник':'ЗИМА','🎂 День рождения':'ПРАЗДНИК','🚗 Авто и люкс':'ЛЮКС','💑 Любовь и пары':'ПАРА','💼 Бизнес и студии':'СТУДИЯ','🎬 Кино и ретро':'РЕТРО','🎨 Арт и 3D':'АРТ','⭐ Звезда':'ЗВЕЗДА'};
   return m[cat]||'СТИЛЬ';
 }
 var CATALOG = [];
@@ -1257,7 +1356,7 @@ function pairCoverIdx(i){ return i % PAIR_COVER_COUNT; }
    (cover_0..cover_10), с точным названием и списком категорий (cats). */
 /* Сопоставление каталога с реальным списком обложек с сервера (custom_covers).
    Показывает стиль в публичных лентах, если для него существует загруженная обложка. */
-var __knownCovers = [0,1,2,3,4,5,6,7,8,9,10,21,22,23,24,25,26];
+var __knownCovers = [0,1,2,3,4,5,6,7,8,9,10,19,20,21,22,23,24,25,26];
 function applyCoversFromServer(covers){
   if(!covers || !CATALOG.length) return;
   var names=(__profileCache&&__profileCache.custom_cover_names)||{};
@@ -1293,7 +1392,7 @@ function applyCoversFromServer(covers){
    старый файл. Слот снова появляется на витрине только после того, как владелец загрузит
    НОВУЮ обложку через админ-панель. В самой админ-панели все 50 слотов остаются видимыми.
    Ключ скрытия — id слота ('s'+idx); хранится в localStorage и снимается при загрузке. */
-var HIDDEN_DEFAULT_SLOTS = ['s19','s20','s21','s22','s23','s24','s25','s26'];
+var HIDDEN_DEFAULT_SLOTS = [];
 function getHiddenSlots(){
   var a=null;
   try{ a=JSON.parse(localStorage.getItem('nb_hidden_slots')||'null'); if(!Array.isArray(a)) a=null; }catch(e){ a=null; }
@@ -1315,7 +1414,7 @@ function unblockSlot(id){
 }
 function buildCatalog(){
   if(CATALOG.length) return;
-  if(typeof __knownCovers!=='undefined' && __knownCovers.length){}else{ __knownCovers=[0,1,2,3,4,5,6,7,8,9,10,21,22,23,24,25,26]; }
+  if(typeof __knownCovers!=='undefined' && __knownCovers.length){}else{ __knownCovers=[0,1,2,3,4,5,6,7,8,9,10,19,20,21,22,23,24,25,26]; }
   var existing=__knownCovers;
   CATALOG = STYLES50.map(function(s, idx){
     var cIdx = (typeof s.cvr==='number') ? s.cvr : (idx % COVER_COUNT);
@@ -1348,6 +1447,17 @@ function popFor(idx){
   var base=[324,487,256,612,398,743,289,531,412,368,655,302,514,470,227,689,341,583,436,275,520,391,604,348,262,456,708,319,577,444,299,633,372,548,416,360,521,277,658,343,592,418,466,310,539,274,628,391,455,502];
   return base[idx % base.length];
 }
+/* Золотой рейтинг тренда на карточке: «★ 5.0» / «★ 4.9» вместо нулевого бейджа. */
+function cardRating(t){
+  var seed = 0;
+  var str = String(t && (t.id!==undefined?t.id:(t.name||'')));
+  for(var i=0;i<str.length;i++){ seed=(seed*31 + str.charCodeAt(i))>>>0; }
+  var r = 4.8 + ((seed % 3) / 10); // 4.8 / 4.9 / 5.0
+  if(r === 5.0) r = 5.0;
+  else if(r === 4.9) r = 4.9;
+  else r = 4.8;
+  return '★ '+r.toFixed(1);
+}
 function getFavs(){ try{ return JSON.parse(localStorage.getItem('nb_favs')||'[]'); }catch(e){ return []; } }
 function saveFavs(a){ try{ localStorage.setItem('nb_favs', JSON.stringify(a)); }catch(e){} }
 
@@ -1356,6 +1466,7 @@ var curCat=CATS7[0], curQ='', shown=99, PAGE=24, filtered=[];
 var STICKY_CATS=[
   {lb:'Все', cat:'✨ Все образы'},
   {lb:'🔥 Хит', cat:'🔥 Популярные'},
+  {lb:'🔥 Тренды', cat:'🔥 Тренды TikTok'},
   {lb:'⭐ Звезда', cat:'⭐ Звезда'},
   {lb:'💑 Пара', cat:'💑 Любовь и пары'},
   {lb:'❄️ Зима', cat:'❄️ Зима и праздник'},
@@ -1429,7 +1540,7 @@ function renderGrid(){
     c.onclick=function(){ vibrateApp('light'); openModal(t); };
     c.innerHTML='<img class="tc-cover" '+coverAttr(t)+' alt="'+t.name+'" loading="lazy"/>'+
       '<div class="tc-grad"></div>'+
-      '<div class="pop">✦ '+_cnt+'</div>'+
+      '<div class="rating">'+cardRating(t)+'</div>'+
       '<div class="fav" onclick="event.stopPropagation();toggleFav('+t.id.replace(/\D/g,'')+',this)">'+heart+'</div>'+
       '<div class="nm">'+t.name+'</div>';
     g.appendChild(c);
@@ -1453,6 +1564,11 @@ function randomStyle(){ if(!CATALOG.length)buildCatalog(); openModal(CATALOG[Mat
 
 /* ======== Модалка / запуск ======== */
 function openHero(i){ var h=HEROES[i]; launchMode='photo'; activeStyle=h; openModalSheet(h.prompt, null, 'Повторить этот стиль', 'Сгенерируй фото в этом стиле — можно добавить своё фото.'); }
+/* Hero-баннер: клик открывает выбор фото (или топовый образ). */
+function heroAction(){
+  try{ vibrateApp('light'); }catch(e){}
+  try{ document.getElementById('home_photo').click(); }catch(e){}
+}
 function openMode(mode){
   if(mode==='horo'){ post({action:'horo'},false); return; }
   if(mode==='build'){ tab('build'); return; }
@@ -1503,6 +1619,10 @@ function openBirthday(){
   openModalSheet('праздничное фото, девушка с тортом и 25 свечами, конфетти, тёплый свет', null, '🎂 День рождения', 'Поздравительное фото с тортом и свечами', 'birthday');
 }
 function openModal(t){
+  if(t && t.cats && t.cats.indexOf('⭐ Звезда')>=0){
+    openStarModal(t);
+    return;
+  }
   if(t && t.cats && t.cats.indexOf('💑 Любовь и пары')>=0){
     pairStyle = t;
     openPairModal(t);
@@ -1620,6 +1740,70 @@ function onPairFile(idx, input){
 function goPair(){
   if(!pairPhotos[0] || !pairPhotos[1]){ alert('Загрузите оба фото'); return; }
   doPairPost(pairPhotos[0], pairPhotos[1]);
+}
+/* ⭐ Фото со звездой */
+var starStyle = null;
+var starPhotos = [null, null];
+
+function openStarModal(t){
+  starStyle = t || null;
+  starPhotos = [null, null];
+  document.getElementById('starFile2').value='';
+  var pv=document.getElementById('starPreview');
+  var cover = (t && t.cover) ? t.cover : '';
+  if(cover){ pv.src=cover; pv.style.display='block'; pv.style.cursor='pointer';
+    pv.onclick=function(ev){ ev.stopPropagation(); openCoverViewer(cover); };
+  } else { pv.style.display='none'; pv.onclick=null; }
+  document.getElementById('starTitle').textContent = (t && t.name) ? t.name : 'Фото со звездой';
+  document.getElementById('starDesc').textContent = (t && t.sub) ? ('Сценарий: '+t.sub) : 'Сфотографируйтесь со знаменитостью';
+  document.getElementById('starPrompt').textContent = (t && t.prompt) ? ('Промпт: '+t.prompt) : '';
+  document.getElementById('starName').value='';
+  document.getElementById('starUpload1').classList.remove('hasImg');
+  document.getElementById('starUpload1').innerHTML='<div class="p-ic">🤳</div><div class="p-lb">Ваше селфи</div><div class="p-sub">нажмите, чтобы выбрать</div>';
+  document.getElementById('starUpload2').classList.remove('hasImg');
+  document.getElementById('starUpload2').innerHTML='<div class="p-ic">🌟</div><div class="p-lb">Фото звезды (необязательно)</div><div class="p-sub">или опишите кумира</div>';
+  document.getElementById('starModal').classList.add('open');
+}
+function closeStarModal(){ document.getElementById('starModal').classList.remove('open'); }
+function onStarFile(idx, input){
+  var f=input.files[0]; if(!f) return;
+  starPhotos[idx]=f;
+  var z=document.getElementById(idx===0?'starUpload1':'starUpload2');
+  var rd=new FileReader();
+  rd.onload=function(e){
+    z.classList.add('hasImg');
+    z.innerHTML='';
+    z.appendChild(function(img){ img.className='thumb'; img.src=e.target.result; return img; }(document.createElement('img')));
+    var s=document.createElement('div'); s.className='p-sub'; s.innerHTML='✔ выбрано · заменить';
+    z.appendChild(s);
+  };
+  rd.readAsDataURL(f);
+}
+function goStar(){
+  if(!starPhotos[0]){ alert('Загрузите ваше селфи'); return; }
+  var nameText = (document.getElementById('starName').value||'').trim();
+  var fd=new FormData();
+  fd.append('user_id', String(T_USER.id||0));
+  fd.append('action','ephoto_star');
+  fd.append('photo', starPhotos[0]);
+  if(starPhotos[1]){ fd.append('photo2', starPhotos[1]); }
+  if(starStyle && starStyle.prompt){ fd.append('prompt', nameText ? (nameText + ' | ' + starStyle.prompt) : starStyle.prompt); }
+  else { fd.append('prompt', nameText ? ('вместе с ' + nameText + ' на совместном фото') : 'совместное фото со знаменитостью'); }
+  document.getElementById('starModal').classList.remove('open');
+  setGenLoading(true);
+  showLoading('Фото со звездой','Нейросеть создаёт ваш совместный кадр...','photo');
+  startProgress();
+  var abs=armTimeout('photo');
+  fetch('/api/webapp_run',{method:'POST',headers:tgAuthHeaders(),body:fd,signal:(abs&&abs.signal)||undefined})
+    .then(function(r){ return r.json().catch(function(){return{};}).then(function(j){ return {ok:r.ok,j:j}; }); })
+    .then(function(res){
+      if(res.j && res.j.limit_reached){ showLimitReached(res.j); return; }
+      __lastChargeGens=(res.j && typeof res.j.gens_left==='number' && !IS_OWNER)?res.j.gens_left:null;
+      if(res.ok && res.j && res.j.job_id){ pollJob(res.j.job_id); return; }
+      if(res.ok && res.j && typeof res.j.gens_left==='number'){ setGens(res.j.gens_left); }
+      if(res.ok){ finishLoading(true); } else { finishLoading(false); }
+    })
+    .catch(function(err){ if(err&&err.name==='AbortError'){return;} failLoading(); });
 }
 function openAnimateModal(){
   animateMode='photo';
@@ -2156,8 +2340,9 @@ function renderMag(){
       '<img src="'+t.cover+'" alt="'+t.name+'" loading="lazy" onerror="var c=this.closest(\'.style-card\');if(c)c.style.display=\'none\';"/>'+
       '<div class="sc-grad"></div>'+
       '<div class="sc-tag">'+(t.cat||'СТИЛЬ')+'</div>'+
+      '<div class="sc-rating">'+cardRating(t)+'</div>'+
       '<div class="sc-nm">'+t.name+'</div>'+
-      '<div class="sc-cnt">✦ '+_cnt+'</div></div>');
+      '<div class="sc-cnt">'+(_cnt>0 ? (_cnt+' ✦') : 'НОВИНКА')+'</div></div>');
   });
   g.innerHTML=out.join('');
 }
@@ -2624,7 +2809,7 @@ function showTopPayButton(url, amount){
       btn.id='topPayBtn';
       btn.setAttribute('target','_blank');
       btn.setAttribute('rel','noopener,noreferrer');
-      btn.style.cssText='display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 2px 2px;width:100%;box-sizing:border-box;background:linear-gradient(135deg,#6A6BFF,#3B2DFF);color:#fff;font-family:Manrope,sans-serif;font-size:15px;font-weight:700;padding:14px 20px;border-radius:14px;box-shadow:0 10px 30px rgba(59,45,255,.45);text-decoration:none;';
+      btn.style.cssText='display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 2px 2px;width:100%;box-sizing:border-box;background:linear-gradient(135deg,#6366F1,#8B5CF6);color:#fff;font-family:Manrope,sans-serif;font-size:15px;font-weight:700;padding:14px 20px;border-radius:14px;box-shadow:0 10px 30px rgba(99,102,241,.45);text-decoration:none;';
       var payBtn=document.getElementById('payBtn');
       var host = (payBtn && payBtn.parentNode) || document.getElementById('pg-tariffs') || document.body;
       host.appendChild(btn);

@@ -483,6 +483,23 @@ async def _run_webapp_task(user_id, action, prompt, photo_bytes, photo2_bytes=No
                 if img_bytes:
                     _save_result_image(job_id, img_bytes)
                     ok = True
+        elif action == "ephoto_star":
+            # ⭐ Фото со звездой: 1 своё селфи + (опц.) фото звезды или описание кумира.
+            if not photo_bytes:
+                ok = False
+            elif photo2_bytes:
+                star_prompt = prompt or "совместное фото пары рядом, естественный совместный кадр"
+                img_bytes = await make_pair_photo(photo_bytes, photo2_bytes, star_prompt)
+                if img_bytes:
+                    _save_result_image(job_id, img_bytes)
+                    ok = True
+            else:
+                star_style = prompt or ("стою рядом со знаменитостью на совместном фото, "
+                                        "естественный совместный кадр с кумиром")
+                img_bytes = await style_user_photo(photo_bytes, star_style)
+                if img_bytes:
+                    _save_result_image(job_id, img_bytes)
+                    ok = True
         elif action in ("animate", "animate_photo", "ephoto_live"):
             if photo_bytes:
                 animate_prompt = prompt or "лёгкая улыбка и взгляд в камеру, плавное живое движение"

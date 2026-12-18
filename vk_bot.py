@@ -74,6 +74,39 @@ def _get_long_poll_server() -> dict:
     return _vk_call("groups.getLongPollServer", {"group_id": group_id})
 
 
+def _verify_app_binding(group_id: str):
+    """Проверяет, привязано ли VK-приложение (app_id) к сообществу group_id.
+
+    VK API не позволяет программно «привязать» мини-приложение к группе — это
+    делается вручную в настройках сообщества (Разделы → Приложения / Мини-приложения)
+    либо через конфигурацию приложения у разработчика. Поэтому здесь мы логируем
+    фактический статус: определяем группу, пробуем получить её профиль (группа доступна
+    по токену) и фиксируем в логе ожидаемую связку app_id ↔ group_id."""
+    app_id = os.getenv("VK_APP_ID", "54972547")
+    try:
+        resp = _vk_call("groups.getById", {"group_id": group_id, "v": "5.199"})
+        items = (resp or {}).get("items") or []
+        if items:
+            g = items[0]
+            gid = g.get("id") or group_id
+            screen = g.get("screen_name") or ""
+            # VK API не возвращает мини-приложения сообщества в groups.getById.
+            # Проверяем доступность группы по токену и логируем ожидаемую связку.
+            logger.info("[VK_BIND] Группа найдена: id=%s, screen=%s. "
+                        "Мини-приложение VK App %s должно быть привязано в настройках "
+                        "сообщества (Разделы → Мини-приложения). Программная привязка "
+                        "через VK API недоступна — подтвердите вручную в админ-панели ВК.",
+                        gid, screen, app_id)
+            print(f"[VK_BIND] group_id={gid} screen=@{screen} app_id={app_id} "
+                  f"— привязка настраивается в настройках сообщества ВКонтакте", flush=True)
+            return True
+        logger.warning("[VK_BIND] Группа %s не найдена по токену", group_id)
+        return False
+    except Exception as exc:
+        logger.error("[VK_BIND] Ошибка проверки группы %s: %s", group_id, exc)
+        return False
+
+
 def _resolve_group_id() -> str:
     """Определяет id группы: из VK_GROUP_ID либо через groups.getById."""
     env_id = os.getenv("VK_GROUP_ID") or "244315916"
@@ -518,6 +551,10 @@ async def _run_long_poll():
         group_id = ""
     print(f"[VK_BOT] Token loaded: len={len(token)}, group_id={group_id}", flush=True)
     logger.info("Long Poll стартован для group_id=%s", group_id)
+    try:
+        _verify_app_binding(group_id or _resolve_group_id())
+    except Exception as exc:
+        logger.warning("verify app binding: %s", exc)
     ts = None
     while True:
         try:
