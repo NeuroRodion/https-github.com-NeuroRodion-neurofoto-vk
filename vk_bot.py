@@ -146,24 +146,33 @@ def _inline_open_keyboard() -> dict:
     }
 
 
-def _build_keyboard() -> dict:
-    """Основная клавиатура сообщества: нативные кнопки open_app и текстовые кнопки.
+def _main_button(label: str, color: str) -> dict:
+    """Стандартная текстовая кнопка основной клавиатуры.
 
-    Ряд 1 — открыть фотостудию; ряд 2 — тарифы и «Оживить фото» (deep-link в приложение);
-    ряд 3 — баланс и «Как это работает» (текстовые, обрабатывает бот).
+    Текстовые кнопки с цветами ВКонтакте отображаются всегда и на всех
+    устройствах (телефоны и ПК) без ограничений.
+    """
+    return {"action": {"type": "text", "label": label, "color": color}}
+
+
+def _build_keyboard() -> dict:
+    """Основная клавиатура сообщества: гарантированно видимые текстовые кнопки.
+
+    Используются только стандартные текстовые кнопки с цветами (primary /
+    positive / secondary), которые ВКонтакте отображает всегда и везде.
+    Ряд 1 — открыть фотостудию; ряд 2 — тарифы и баланс; ряд 3 — оживить фото и помощь.
     """
     kb = {}
     try:
         kb = {
             "one_time": False,
+            "inline": False,
             "buttons": [
-                [_app_button("🎨 Открыть ИИ-фотостудию", "")],
-                [_app_button("💎 Тарифы и баланс", "tariffs"),
-                 _app_button("🎬 Оживить фото", "animate")],
-                [{"action": {"type": "text", "label": "💰 Мой баланс", "color": "secondary",
-                             "payload": json.dumps({"cmd": "balance"})}},
-                 {"action": {"type": "text", "label": "❓ Как это работает", "color": "secondary",
-                             "payload": json.dumps({"cmd": "how"})}}],
+                [_main_button("🎨 Открыть фотостудию", "primary")],
+                [_main_button("💎 Тарифы и оплата", "positive"),
+                 _main_button("💰 Мой баланс", "secondary")],
+                [_main_button("🎬 Оживить фото", "secondary"),
+                 _main_button("❓ Помощь", "secondary")],
             ],
         }
     except Exception:
@@ -262,6 +271,13 @@ def _handle_message(event):
                       "💎 Пакеты ✦:\n• 💑 Пара + старт 6 ✦ — 590 ₽\n• 🎬 Живые видео 9:16 21 ✦ — 690 ₽\n"
                       "• ✨ Стандарт 20 ✦ — 990 ₽\n• 🔥 Хит / 30 образов 30 ✦ — 1 290 ₽\n\n"
                       "Оплата через ЮKassa. Тарифы и оплата — в приложении по кнопке ниже →",
+                      keyboard=_build_keyboard(), inline=inline)
+        return
+
+    if cmd == "animate" or (text and "оживить" in text.lower()):
+        _send_message(user_id,
+                      "🎬 Оживите фото!\n\nПревратите ваше селфи в живое видео 9:16 — "
+                      "загрузите фото в студию и оживите образ.\n\n→ https://vk.com/app54972547#animate",
                       keyboard=_build_keyboard(), inline=inline)
         return
 
