@@ -129,6 +129,9 @@
   .tr .nm{position:absolute;left:12px;right:12px;bottom:14px;z-index:2;font-size:13.5px;font-weight:600;line-height:1.2;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55);}
   /* Золотой рейтинг на карточке каталога */
   .tr .rating{position:absolute;left:12px;bottom:38px;z-index:2;color:#F0D8AC;font-size:11.5px;font-weight:800;letter-spacing:.3px;text-shadow:0 1px 4px rgba(0,0,0,.6);}
+  /* Пометка вирусного видео-тренда 9:16 на карточке каталога */
+  .tr .vid-badge{position:absolute;left:10px;top:10px;z-index:3;color:#fff;font-size:9.5px;font-weight:800;letter-spacing:.3px;background:linear-gradient(135deg,#ff2d55,#ff5d3a);box-shadow:0 4px 12px rgba(255,45,85,.45);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:5px 9px;white-space:nowrap;}
+  .tr .vid-idx{position:absolute;right:9px;bottom:9px;background:rgba(255,45,85,.85);color:#fff;font-size:10px;font-weight:800;border-radius:999px;padding:4px 9px;z-index:2;}
   .fav{position:absolute;top:9px;right:9px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3);z-index:2;color:#fff;transition:transform .15s;}
   .fav:active{transform:scale(.9);}
   .tr .pop{position:absolute;right:9px;bottom:9px;background:rgba(15,17,21,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#E8EFFC;font-size:10.5px;font-weight:600;border-radius:999px;padding:4px 9px;z-index:2;display:inline-flex;align-items:center;gap:3px;border:1px solid rgba(255,255,255,.12);}
@@ -1463,6 +1466,21 @@ function getFavs(){ try{ return JSON.parse(localStorage.getItem('nb_favs')||'[]'
 function saveFavs(a){ try{ localStorage.setItem('nb_favs', JSON.stringify(a)); }catch(e){} }
 
 var curCat=CATS7[0], curQ='', shown=99, PAGE=24, filtered=[];
+/* ===== Вирусные ВИДЕО-тренды 9:16 (вкладка «🔥 Тренды») =====
+   Строго 8 готовых видео-трендов для TikTok/Reels/Клипов ВК. Клик по карточке
+   сразу открывает режим генерации видео 9:16 («Оживить фото») с готовым промптом
+   движения и стоимостью 3 ✦. Без статичных фото-карточек. */
+var VIDEO_TRENDS = [
+  {n:'💃 Вирусный танец на закате (TikTok Trend)',mq:'🔥',req:'',prompt:'человек внезапно начинает зажигательно танцевать, энергичные движения под музыку, тёплый закатный свет на пляже, вирусный TikTok-вайб, вертикальное видео 9:16'},
+  {n:'🤗 Объятия с собой из детства (AI Hug)',mq:'🤗',req:'',prompt:'трогательные объятия взрослого со своим смеющимся ребёнком из прошлого, тёплый ностальгический свет, нежное душевное движение в кадре, вертикальное видео 9:16'},
+  {n:'🧸 Оживление 3D-персонажа Pixar',mq:'🧸',req:'',prompt:'милый 3D-персонаж в стиле Pixar оживает: моргает и радостно машет рукой, мягкий студийный свет, очаровательное живое движение, вертикальное видео 9:16'},
+  {n:'✨ ASMR-магия: левитация и искры',mq:'✨',req:'',prompt:'магическая ASMR-левитация: человек плавно парит вверх, вокруг кружатся золотые искры и белый свет, воздушное мистическое движение, вертикальное видео 9:16'},
+  {n:'🔥 Эффект рассыпания в золотой песок',mq:'🔥',req:'',prompt:'человек изящно рассыпается на золотые песчинки, уносимые ветром, кинематографичный магический эффект, тёплый гламурный свет, вертикальное видео 9:16'},
+  {n:'💋 Романтический поцелуй и улыбка вдвоём',mq:'💋',req:'',prompt:'романтичная пара нежно целуется и потом радостно улыбается друг другу, тёплый золотой свет, трогательное живое движение, вертикальное видео 9:16'},
+  {n:'🚀 Эпичный пролёт камеры как в кино',mq:'🚀',req:'',prompt:'эпичный кинематографичный пролёт камеры вокруг героя, динамичный голливудский наезд, эффектное движение как в кино, вертикальное видео 9:16'},
+  {n:'❄️ Зимняя сказка: падающий снег в движении',mq:'❄️',req:'',prompt:'зимняя сказка: человек улыбается среди плавно падающих снежинок, уютные праздничные огни, волшебное движение снега в кадре, вертикальное видео 9:16'}
+];
+var curVideoTrend = 0;
 /* Закреплённая панель категорий каталога: крупные кнопки под палец. */
 var STICKY_CATS=[
   {lb:'Все', cat:'✨ Все образы'},
@@ -1490,6 +1508,12 @@ function renderStickyFilters(){
 function updateCatCount(){
   var cnt=0, el=document.getElementById('catCount');
   if(!el) return;
+  /* Вкладка «🔥 Тренды»: строго 8 вирусных видео-трендов 9:16. */
+  if(curCat==='🔥 Тренды TikTok'){
+    var name='🔥 Тренды';
+    el.innerHTML='Вирусных видео-трендов 9:16 — <b>'+VIDEO_TRENDS.length+'</b>';
+    return;
+  }
   applyFilter();
   cnt=filtered.length;
   var name='';
@@ -1530,6 +1554,11 @@ function applyFilter(){
   });
 }
 function renderGrid(){
+  /* Вкладка «🔥 Тренды» — строго 8 вирусных ВИДЕО-трендов 9:16 (без статичных фото). */
+  if(curCat==='🔥 Тренды TikTok'){
+    renderVideoTrends();
+    return;
+  }
   applyFilter();
   var g=document.getElementById('trendGrid'); g.innerHTML='';
   var favs=getFavs();
@@ -1567,6 +1596,39 @@ function toggleFav(num, el){
   saveFavs(favs);
   if(tg&&tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
   if(curCat==='Избранное') renderGrid();
+}
+/* Рендер вкладки «🔥 Тренды»: строго 8 вирусных ВИДЕО-трендов 9:16.
+   Каждая карточка с пометкой «🎬 ВИДЕО 9:16 · 3 ✦» открывает режим генерации видео
+   («Оживить фото») с автоподстановкой готового промпта движения этого тренда. */
+function renderVideoTrends(){
+  var g=document.getElementById('trendGrid'); if(!g) return;
+  g.innerHTML='';
+  VIDEO_TRENDS.forEach(function(t, i){
+    var c=document.createElement('div'); c.className='tr';
+    c.onclick=function(){ vibrateApp('light'); openTrendAsVideo(t); };
+    c.innerHTML='<div class="tc-grad" style="background:linear-gradient(to top,rgba(15,17,21,.92) 0%,rgba(0,0,0,.18) 45%,transparent 70%);"></div>'+
+      '<div class="vid-badge">🎬 ВИДЕО 9:16 · 3 ✦</div>'+
+      '<div class="vid-idx">'+(i+1)+'/8</div>'+
+      '<div class="nm" style="font-size:14px;">'+t.n+'</div>';
+    g.appendChild(c);
+  });
+  var mb=document.getElementById('moreBtn'); if(mb) mb.style.display='none';
+}
+/* Клик по видео-тренду: сразу открывает «Оживить фото» (загрузка фото + видео 9:16)
+   с автоподстановкой готового промпта движения этого тренда и стоимостью 3 ✦,
+   чтобы пользователь загрузил фото и сразу получил вирусное видео для TikTok/Клипов ВК. */
+function openTrendAsVideo(t){
+  try{
+    setAnimateMode('photo', document.getElementById('animModePhoto'));
+    document.getElementById('animatePreset').selectedIndex=0;
+    document.getElementById('animatePrompt').value = t.prompt;
+    document.getElementById('animatePhotoBlock').style.display = '';
+    document.getElementById('animateTrendBlock').style.display = 'none';
+    var ttl=document.getElementById('animateSub');
+    if(ttl) ttl.textContent='Загрузите фото — получите живое видео по тренду «'+t.n+' (3 ✦)';
+    document.getElementById('animateSendBtn').textContent='Оживить фото (3 ✦)';
+    document.getElementById('animateModal').classList.add('open');
+  }catch(e){ openAnimateModal(); }
 }
 function loadMore(){ shown += PAGE; renderGrid(); }
 function onSearch(v){ curQ=v.toLowerCase(); shown=PAGE; renderGrid(); }
