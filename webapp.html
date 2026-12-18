@@ -21,7 +21,7 @@
   .top{display:flex;align-items:center;gap:10px;width:100%;}
   .brandGlow{display:flex;align-items:center;gap:9px;min-width:0;}
   .logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#EFD6A7,#D9BA8A);display:flex;align-items:center;justify-content:center;color:#0b0804;font-weight:800;font-size:10px;flex:none;box-shadow:0 6px 18px rgba(217,186,138,.35);}
-  .ttl{font-size:17px;font-weight:800;white-space:nowrap;line-height:1;letter-spacing:-.2px;color:#F4F1EA;}
+  .ttl{font-size:14px;font-weight:800;white-space:nowrap;line-height:1;letter-spacing:-.2px;color:#F4F1EA;overflow:hidden;text-overflow:ellipsis;min-width:0;}
   .tright{margin-left:auto;display:flex;align-items:center;gap:7px;flex:none;}
   .buyPill{display:flex;align-items:center;gap:5px;background:linear-gradient(135deg,#6A6BFF,#3B2DFF);border:1px solid rgba(255,255,255,.10);color:#fff;font-size:15px;font-weight:600;padding:11px 15px;border-radius:14px;cursor:pointer;white-space:nowrap;min-height:44px;box-shadow:0 6px 20px rgba(59,45,255,.35);}
   .balStars{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);color:#F3F4F6;font-size:12.5px;font-weight:600;padding:8px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;}
@@ -2585,11 +2585,24 @@ function pay(item){
     if(j && j.confirmation_url){
       var pr=document.getElementById('payrow'); if(pr) pr.style.display='flex';
       var lk=document.getElementById('paylink'); if(lk){ lk.textContent='💳 Открыть оплату ('+(j.amount||'')+' ₽) — ЮKassa'; lk.href=j.confirmation_url; }
-      // Открываем оплату в VK Mini App (VKWebAppOpenPay / переход по ссылке ЮKassa).
+      // Мобильный WebView ВК блокирует прямую навигацию (window.location) на внешние
+      // платёжные домены внутри iframe, поэтому сначала пытаемся открыть ЮKassa
+      // в отдельном окне/внешнем браузере.
       try{
-        if(window.vkBridge){ vkBridge.send('VKWebAppOpenPay', {amount: Math.round((j.amount||0)*100), currency: 'RUB', description: 'НейроФото: пакет генераций'}).then(function(pr){ if(pr && pr.bill_id){} }).catch(function(){ window.location.href=j.confirmation_url; }); }
-        else{ window.location.href=j.confirmation_url; }
-      }catch(e){ window.location.href=j.confirmation_url; }
+        var _win = null;
+        if(window.open && typeof window.open === 'function'){
+          _win = window.open(j.confirmation_url, '_blank', 'noopener,noreferrer');
+        }
+        // Pop-up заблокирован (WebView вернул null) — показываем на экране большую
+        // кликабельную кнопку-ссылку и пробуем запасной переход на верхнем уровне.
+        if(!_win || _win === null || typeof _win.closed !== 'boolean'){
+          showTopPayButton(j.confirmation_url, j.amount||'');
+          try{ window.top.location.href = j.confirmation_url; }catch(e2){}
+        }
+      }catch(e){
+        showTopPayButton(j.confirmation_url, j.amount||'');
+        try{ window.top.location.href = j.confirmation_url; }catch(e2){}
+      }
     }
     else if(j && j.error){ showToast(String(j.error)); }
     else{ showToast('Сервер не вернул ссылку на оплату (HTTP ' + r.status + '). Попробуй ещё раз или напиши в чат бота.'); }
@@ -2597,6 +2610,24 @@ function pay(item){
     console.error('WebApp pay error:', err);
     showToast((err && err.message) ? ('Ошибка сети: ' + err.message) : 'Ошибка оплаты. Напиши в чат бота.');
   });
+}
+/* Крупная кликабельная кнопка-ссылка на ЮKassa, если WebView заблокировал
+   pop-up. Показывается поверх экрана, чтобы пользователь мог перейти в
+   платёжную страницу даже когда прямой переход заблокирован. */
+function showTopPayButton(url, amount){
+  try{
+    var btn=document.getElementById('topPayBtn');
+    if(!btn){
+      btn=document.createElement('a');
+      btn.id='topPayBtn';
+      btn.setAttribute('target','_blank');
+      btn.setAttribute('rel','noopener,noreferrer');
+      btn.style.cssText='position:fixed;left:50%;bottom:180px;transform:translateX(-50%);z-index:99999;display:flex;align-items:center;justify-content:center;gap:8px;max-width:88%;background:linear-gradient(135deg,#6A6BFF,#3B2DFF);color:#fff;font-family:Manrope,sans-serif;font-size:15px;font-weight:700;padding:15px 20px;border-radius:14px;box-shadow:0 10px 30px rgba(59,45,255,.45);text-decoration:none;';
+      document.body.appendChild(btn);
+    }
+    btn.href=url;
+    btn.innerHTML='Перейти к оплате в ЮKassa ↗';
+  }catch(e){}
 }
 function showToast(msg){
   try{
