@@ -330,6 +330,25 @@ def _extract_polza_result(j: dict, _seen=None) -> bytes | None:
     return None
 
 
+def _polza_media_payload(model: str, prompt: str, images: list[str] | None) -> dict:
+    """Собирает payload под Media API Polza.ai (POST /api/v1/media).
+
+    Спецификация:
+      {"model": <id>, "input": {"prompt": <str>, "images": [{"type": ..., "data": ...}]},
+       "async": true}
+    Референсы передаются в input.images массивом объектов {type, data}, где
+    type = "url" | "base64", data — URL или data URI / строка base64.
+    Для моделей, не поддерживающих референсы (text-only), images опускается.
+    """
+    body: dict = {"input": {"prompt": prompt}}
+    if images:
+        body["input"]["images"] = [
+            {"type": "base64", "data": img} if img.startswith("data:") else {"type": "url", "data": img}
+            for img in images
+        ]
+    return {"model": model, **body, "async": True}
+
+
 async def _polza_create_and_poll(endpoint: str, payload: dict,
                                  timeout: float = POLZA_CREATE_TIMEOUT) -> bytes | None:
     """Создаёт асинхронную задачу Polza.ai (POST), получает requestId (201),
@@ -437,15 +456,15 @@ async def polza_generate(prompt: str) -> bytes | None:
 
 
 async def polza_edit_image(photo_bytes: bytes, style_prompt: str) -> bytes | None:
-    """Редактирование/стилизация фото с сохранением лица через Polza.ai/images/generations,
-    передавая изображение в поле image[] (первая модель списка принимает референс).
+    """Редактирование/стилизация фото с сохранением лица через Polza.ai Media API
+    (POST /api/v1/media), передавая изображение в input.images как base64-референс.
     Только ОДИН платный вызов. При сбое пробрасывает PolzaError с detail."""
     if not POLZA_API_KEY or not photo_bytes:
         return None
     image_b64 = await polza_image_base64(photo_bytes)
     model = next(iter(dict.fromkeys(POLZA_IMAGE_MODELS)), "google/gemini-nano-banana-3")
-    payload = {"model": model, "prompt": style_prompt, "image": [image_b64], "n": 1}
-    return await _polza_create_and_poll("images/generations", payload)
+    payload = _polza_media_payload(model, style_prompt, [image_b64])
+    return await _polza_create_and_poll("media", payload)
 
 
 async def polza_animate_video(photo_bytes: bytes, prompt: str) -> bytes | None:
@@ -459,7 +478,7 @@ async def polza_animate_video(photo_bytes: bytes, prompt: str) -> bytes | None:
     for model in models:
         try:
             # Видео-модели Polza.ai принимают только эндпоинт /api/v1/media.
-            payload = {"model": model, "prompt": prompt, "image": [image_b64], "n": 1}
+            payload = _polza_media_payload(model, prompt, [image_b64])
             got = await _polza_create_and_poll("media", payload)
             if got and len(got) > 4000:
                 logger.info("Polza video %s готов (animate)", model)
@@ -531,8 +550,8 @@ async def make_pair_photo(photo1: bytes, photo2: bytes, prompt: str = "") -> byt
         merged = merge_pair_images_side_by_side(photo1, photo2)
         image_b64 = await polza_image_base64(merged or photo1)
         model = next(iter(dict.fromkeys(POLZA_IMAGE_MODELS)), "google/gemini-nano-banana-3")
-        payload = {"model": model, "prompt": p, "image": [image_b64], "n": 1}
-        data = await _polza_create_and_poll("images/generations", payload)
+        payload = _polza_media_payload(model, p, [image_b64])
+        data = await _polza_create_and_poll("media", payload)
         if data:
             return _apply_natural_skin_finish(data)
     return None
