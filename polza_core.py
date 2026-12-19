@@ -18,15 +18,15 @@ logger = logging.getLogger("neuralphoto.polza")
 
 POLZA_API_KEY = os.getenv("POLZA_API_KEY", "pza_VIKUHcUAFkxtcsieA4GdepVXtmKDFSR-").strip()
 POLZA_API_BASE = os.getenv("POLZA_API_BASE", "https://api.polza.ai/api/v1").rstrip("/")
-POLZA_IMAGE_GEN_MODEL = os.getenv("POLZA_IMAGE_GEN_MODEL", "kling/kling-image-4.0").strip()
-POLZA_IMAGE_EDIT_MODEL = os.getenv("POLZA_IMAGE_EDIT_MODEL", "kling/kling-image-4.0").strip()
-POLZA_VIDEO_MODEL = os.getenv("POLZA_VIDEO_MODEL", "kling/kling-v2-0-master").strip()
+POLZA_IMAGE_GEN_MODEL = os.getenv("POLZA_IMAGE_GEN_MODEL", "google/gemini-nano-banana-3").strip()
+POLZA_IMAGE_EDIT_MODEL = os.getenv("POLZA_IMAGE_EDIT_MODEL", "google/gemini-nano-banana-3").strip()
+POLZA_VIDEO_MODEL = os.getenv("POLZA_VIDEO_MODEL", "google/veo-3.1-lite").strip()
 POLZA_IMAGE_MODELS = [m.strip() for m in os.getenv(
     "POLZA_IMAGE_MODELS",
-    "kling/kling-image-4.0,qwen/qwen-image-3-pro,google/nano-banana-3").split(",") if m.strip()] or ["kling/kling-image-4.0"]
+    "google/gemini-nano-banana-3,kling-4.0/image").split(",") if m.strip()] or ["google/gemini-nano-banana-3"]
 POLZA_VIDEO_MODELS = [m.strip() for m in os.getenv(
     "POLZA_VIDEO_MODELS",
-    "kling/kling-v2-0-master,kling/kling-v1-6-pro,bytedance/seedance-2.5-pro,google/veo-3.1").split(",") if m.strip()] or ["kling/kling-v2-0-master"]
+    "google/veo-3.1-lite,bytedance/seedance-2-5-flash,alibaba/happywan-prime").split(",") if m.strip()] or ["google/veo-3.1-lite"]
 
 HF_TOKEN = os.getenv("HF_TOKEN", "").strip()
 HF_FLUX_MODEL = os.getenv("HF_FLUX_MODEL", "black-forest-labs/FLUX.1-schnell").strip()
