@@ -24,7 +24,8 @@ from aiohttp import web
 import db_core as db
 import polza_core
 from polza_core import (ideal_generate_image, make_pair_photo, polza_animate_video,
-                        polza_text_to_video, style_user_photo, polza_can_generate)
+                        polza_text_to_video, style_user_photo, polza_can_generate,
+                        PolzaError)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 logger = logging.getLogger("neuralphoto")
@@ -540,6 +541,9 @@ async def _run_webapp_task(user_id, action, prompt, photo_bytes, photo2_bytes=No
                 if img_bytes:
                     _save_result_image(job_id, img_bytes)
                     ok = True
+    except PolzaError as exc:
+        logger.warning("Polza generation failed (job %s): %s", job_id, exc.detail)
+        _JOBS[job_id]["detail"] = exc.detail
     except Exception as exc:
         logger.exception("run task %s", job_id)
     if ok and style_id and str(style_id).startswith("s"):
@@ -556,7 +560,10 @@ def _finish_job(job_id: str, ok: bool):
         cost = int(_JOBS.get(job_id, {}).get("charged_cost") or 1)
         if charge and not db.is_admin(charge):
             db.refund_cnt(charge, cost)
+        detail = _JOBS.get(job_id, {}).get("detail", "")
         _JOBS[job_id] = {"status": "error", "reason": "generation_failed"}
+        if detail:
+            _JOBS[job_id]["detail"] = detail
 
 
 async def _api_webapp_status(request):
@@ -570,6 +577,8 @@ async def _api_webapp_status(request):
         return web.json_response({"ok": True, "status": "done"})
     status = st.get("status", "running")
     resp = {"ok": True, "status": status, "reason": st.get("reason", "")}
+    if st.get("detail"):
+        resp["detail"] = st.get("detail")
     if status == "done":
         jpg = os.path.join(_RESULTS_DIR, f"{job_id}.jpg")
         mp4 = os.path.join(_RESULTS_DIR, f"{job_id}.mp4")

@@ -2213,7 +2213,8 @@ function pollJob(jobId){
           finishLoading(true, __resultImageUrl);
           if(__lastChargeGens===0){ notifyFreeUsed(); }
         } else {
-          failLoading('⚠️ Сервер не завершил обработку. Попробуйте ещё раз.');
+          var msg = (j && j.detail) ? ('⚠️ Не удалось сгенерировать: ' + j.detail) : '⚠️ Сервер не завершил обработку. Попробуйте ещё раз.';
+          failLoading(msg);
         }
       })
       .catch(function(err){
