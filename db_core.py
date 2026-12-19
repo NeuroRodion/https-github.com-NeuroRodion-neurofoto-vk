@@ -152,6 +152,46 @@ def set_setting(key: str, value: str) -> None:
         pass
 
 
+# ============================== СУТОЧНЫЙ БЮДЖЕТ POLZA ==============================
+def _daily_key(day: str) -> str:
+    return f"polza_daily_spend_{day}"
+
+
+def get_daily_spend(day: str) -> float:
+    """Возвращает накопленный расход Polza.ai за дату day (YYYY-MM-DD) в рублях."""
+    try:
+        with db() as conn:
+            row = conn.execute("SELECT value FROM bot_settings WHERE key = ?",
+                               (_daily_key(day),)).fetchone()
+        if row and row["value"]:
+            try:
+                return float(row["value"])
+            except (TypeError, ValueError):
+                return 0.0
+        return 0.0
+    except Exception:
+        return 0.0
+
+
+def record_daily_spend(day: str, cost_rub: float) -> float:
+    """Прибавляет cost_rub к расходу за дату day. Возвращает новый итог за день."""
+    try:
+        cost_rub = float(cost_rub or 0.0)
+    except (TypeError, ValueError):
+        cost_rub = 0.0
+    if cost_rub <= 0:
+        return get_daily_spend(day)
+    try:
+        with db() as conn:
+            conn.execute(
+                "INSERT INTO bot_settings (key, value) VALUES (?, ?) "
+                "ON CONFLICT(key) DO UPDATE SET value = CAST(value AS REAL) + ?",
+                (_daily_key(day), str(cost_rub), cost_rub))
+        return get_daily_spend(day)
+    except Exception:
+        return get_daily_spend(day)
+
+
 def is_admin(user_id) -> bool:
     candidate = str(user_id).strip()
     return candidate in ADMIN_IDS

@@ -22,6 +22,8 @@ import urllib.parse
 
 import httpx
 
+import db_core
+
 logger = logging.getLogger("neuralphoto.polza")
 
 # Реальные id моделей из каталога Polza.ai GET /api/v1/models (проверены живьём).
@@ -55,28 +57,24 @@ DAILY_BUDGET_RUB = float(os.getenv("POLZA_DAILY_BUDGET_RUB", "150").strip() or "
 # Защита от двойного клика: минимальный интервал между платными генерациями (сек).
 POLZA_MIN_INTERVAL_SEC = float(os.getenv("POLZA_MIN_INTERVAL_SEC", "10").strip() or "10")
 
-# Счётчики/фиксация расходов (в памяти, потокобезопасно через asyncio.Lock).
+# Счётчики/лимит расходов хранятся в SQLite (db_core.bot_settings), поэтому суточный
+# бюджет 150₽ переживает перезапуск сервера. asyncio.Lock — для сериализации доступа
+# к rate-limit и записи расхода в одном процессе.
 _polza_spend_lock = asyncio.Lock()
-_polza_budget_day = time.strftime("%Y-%m-%d")
-_polza_spent_today = 0.0  # руб, учтённые по usage.cost/cost_rub
 _polza_last_gen_ts = 0.0  # монотонное время последней платной генерации
 
 
-def _budget_day_reset():
-    """Сбрасывает суточный счётчик расходов при смене даты."""
-    global _polza_budget_day, _polza_spent_today
-    today = time.strftime("%Y-%m-%d")
-    if today != _polza_budget_day:
-        _polza_budget_day = today
-        _polza_spent_today = 0.0
+def _today_str() -> str:
+    return time.strftime("%Y-%m-%d")
 
 
 async def polza_budget_available() -> bool:
-    """Проверяет, не превышен ли суточный лимит расходов DAILY_BUDGET_RUB."""
-    global _polza_spent_today
+    """Проверяет, не превышен ли суточный лимит расходов DAILY_BUDGET_RUB.
+    Данные читаются из SQLite, поэтому лимит сохраняется между рестартами."""
     async with _polza_spend_lock:
-        _budget_day_reset()
-        return _polza_spent_today < DAILY_BUDGET_RUB
+        today = _today_str()
+        spent = db_core.get_daily_spend(today)
+        return spent < DAILY_BUDGET_RUB
 
 
 async def polza_rate_limited() -> float:
@@ -93,17 +91,14 @@ async def polza_rate_limited() -> float:
 
 
 async def polza_record_spend(cost_rub: float = 0.0):
-    """Фиксирует стоимость завершённой платной генерации в суточный бюджет."""
-    global _polza_spent_today
-    try:
-        cost_rub = float(cost_rub or 0.0)
-    except (TypeError, ValueError):
-        cost_rub = 0.0
+    """Фиксирует стоимость завершённой платной генерации в суточный бюджет
+    (SQLite). Возвращает текущий итог дня."""
     async with _polza_spend_lock:
-        _budget_day_reset()
-        _polza_spent_today += cost_rub
+        today = _today_str()
+        total = db_core.record_daily_spend(today, cost_rub)
         logger.info("Polza spend: +%.2f₽ (сегодня %.2f / лимит %.2f₽)",
-                    cost_rub, _polza_spent_today, DAILY_BUDGET_RUB)
+                    cost_rub, total, DAILY_BUDGET_RUB)
+        return total
 
 
 async def polza_can_generate() -> tuple[bool, str]:
