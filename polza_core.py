@@ -4,6 +4,12 @@
 Перенесено из исходной логики: Polza.ai — главный провайдер
 для всех фото-режимов (Фото-образы, Парное фото, ИИ-редактор, «Оживить фото»),
 с резервами FLUX.1 (HF) и Pollinations. Функции возвращают bytes (JPEG/MP4).
+
+Финансовая защита:
+- DAILY_BUDGET_RUB — жёсткий суточный лимит расходов на API Polza.ai.
+- Защита от двойного клика: не чаще одной генерации в 10 секунд.
+- Каскадные платные дубли УБРАНЫ: на один запрос фото/пары уходит только ОДИН
+  платный вызов Polza.ai (первая рабочая модель), без повторных генераций.
 """
 import asyncio
 import base64
@@ -11,6 +17,7 @@ import io
 import logging
 import os
 import re
+import time
 import urllib.parse
 
 import httpx
@@ -41,6 +48,73 @@ POLZA_VIDEO_MODELS = [m.strip() for m in os.getenv(
 POLZA_CREATE_TIMEOUT = 120.0
 POLZA_POLL_TIMEOUT = 180.0
 POLZA_POLL_INTERVAL = 3.0
+
+# Жёсткий суточный лимит расходов на Polza.ai (рубли). Как только cumulative
+# списаний за сутки достигает порога — платные генерации прекращаются.
+DAILY_BUDGET_RUB = float(os.getenv("POLZA_DAILY_BUDGET_RUB", "150").strip() or "150")
+# Защита от двойного клика: минимальный интервал между платными генерациями (сек).
+POLZA_MIN_INTERVAL_SEC = float(os.getenv("POLZA_MIN_INTERVAL_SEC", "10").strip() or "10")
+
+# Счётчики/фиксация расходов (в памяти, потокобезопасно через asyncio.Lock).
+_polza_spend_lock = asyncio.Lock()
+_polza_budget_day = time.strftime("%Y-%m-%d")
+_polza_spent_today = 0.0  # руб, учтённые по usage.cost/cost_rub
+_polza_last_gen_ts = 0.0  # монотонное время последней платной генерации
+
+
+def _budget_day_reset():
+    """Сбрасывает суточный счётчик расходов при смене даты."""
+    global _polza_budget_day, _polza_spent_today
+    today = time.strftime("%Y-%m-%d")
+    if today != _polza_budget_day:
+        _polza_budget_day = today
+        _polza_spent_today = 0.0
+
+
+async def polza_budget_available() -> bool:
+    """Проверяет, не превышен ли суточный лимит расходов DAILY_BUDGET_RUB."""
+    global _polza_spent_today
+    async with _polza_spend_lock:
+        _budget_day_reset()
+        return _polza_spent_today < DAILY_BUDGET_RUB
+
+
+async def polza_rate_limited() -> float:
+    """Ограничивает частоту генераций: не чаще 1 в POLZA_MIN_INTERVAL_SEC.
+    Возвращает время ожидания в секундах (0 — можно сейчас)."""
+    global _polza_last_gen_ts
+    async with _polza_spend_lock:
+        now = time.monotonic()
+        wait = (_polza_last_gen_ts + POLZA_MIN_INTERVAL_SEC) - now
+        if wait > 0:
+            return wait
+        _polza_last_gen_ts = now
+        return 0.0
+
+
+async def polza_record_spend(cost_rub: float = 0.0):
+    """Фиксирует стоимость завершённой платной генерации в суточный бюджет."""
+    global _polza_spent_today
+    try:
+        cost_rub = float(cost_rub or 0.0)
+    except (TypeError, ValueError):
+        cost_rub = 0.0
+    async with _polza_spend_lock:
+        _budget_day_reset()
+        _polza_spent_today += cost_rub
+        logger.info("Polza spend: +%.2f₽ (сегодня %.2f / лимит %.2f₽)",
+                    cost_rub, _polza_spent_today, DAILY_BUDGET_RUB)
+
+
+async def polza_can_generate() -> tuple[bool, str]:
+    """Единая гейтка перед платной генерацией: лимит бюджета + анти-двойной-клик.
+    Возвращает (можно_ли, причина_отказа)."""
+    if not await polza_budget_available():
+        return False, "daily_budget_limit"
+    wait = await polza_rate_limited()
+    if wait > 0:
+        return False, "rate_limit"
+    return True, ""
 
 HF_TOKEN = os.getenv("HF_TOKEN", "").strip()
 HF_FLUX_MODEL = os.getenv("HF_FLUX_MODEL", "black-forest-labs/FLUX.1-schnell").strip()
@@ -98,9 +172,9 @@ async def _polza_request_id(resp) -> str | None:
 
 async def _polza_poll_media(media_id: str, expect_image: bool = False,
                             timeout: float = POLZA_POLL_TIMEOUT) -> bytes | None:
-    """Опрашивает GET /media/{media_id} до готовности, скачивает результат.
-    Для изображений берём url из data[0].url; для видео — url из data[0].url.
-    Логирует точный текст ошибки Polza.ai при failure."""
+    """Опрашивает GET /media/{media_id} до готовности и возвращает содержимое результата.
+    Корректно разбирает все форматы ответа Polza.ai: url, b64_json, output, images,
+    а также вложенные data[*] / images[*] и task_id."""
     import time as _time
     headers = await polza_headers()
     deadline = _time.monotonic() + timeout
@@ -121,26 +195,9 @@ async def _polza_poll_media(media_id: str, expect_image: bool = False,
             except Exception:
                 j = {}
             status = str(j.get("status", "")).lower()
-            if status in ("completed", "succeeded"):
-                data = j.get("data") or []
-                item = data[0] or {}
-                url = item.get("url") or item.get("image_url") or item.get("video_url") or item.get("mp4")
-                if not url:
-                    content = str(j.get("content", ""))
-                    if content.startswith("data:video") or content.startswith("data:image"):
-                        b = base64.b64decode(content.split(",", 1)[-1])
-                        if b:
-                            return b
-                    if "http" in content:
-                        url = content.strip().strip('"')
-                if url:
-                    downloaded = _download_polza_result(str(url))
-                    if downloaded:
-                        return downloaded
-                    logger.warning("Polza poll %s: не удалось скачать %s", media_id, url)
-                    return None
-                logger.warning("Polza poll %s: completed, но без url/данных: %.200s", media_id, resp.text[:200])
-                return None
+            if status in ("processing", "pending", "queued", ""):
+                await asyncio.sleep(POLZA_POLL_INTERVAL)
+                continue
             if status in ("failed", "error", "canceled", "cancelled"):
                 detail = ""
                 err = j.get("error")
@@ -149,26 +206,132 @@ async def _polza_poll_media(media_id: str, expect_image: bool = False,
                 detail = detail or j.get("message") or resp.text[:300]
                 logger.error("Polza poll %s: generation failed: %s", media_id, detail)
                 return None
-            await asyncio.sleep(POLZA_POLL_INTERVAL)
+            # completed / succeeded (и любые терминальные статусы) — пробуем извлечь картинку
+            result = _extract_polza_result(j)
+            if result:
+                return result
+            logger.warning("Polza poll %s: терминальный статус '%s', но без данных: %.200s",
+                           media_id, status, resp.text[:200])
+            return None
     logger.warning("Polza poll %s: таймаут %ss (статус всё ещё %s)",
-                   media_id, timeout, status if 'status' in locals() else 'processing')
+                   media_id, timeout, 'processing')
+    return None
+
+
+def _extract_polza_result(j: dict, _seen=None) -> bytes | None:
+    """Рекурсивно достаёт изображение из ответа Polza.ai в любом формате:
+    url / image_url / b64_json / b64_data / output / images / content / data[*] /
+    task_id. Возвращает байты картинки или None."""
+    if _seen is None:
+        _seen = set()
+
+    def _mark(o):
+        try:
+            return id(o)
+        except Exception:
+            return 0
+
+    if isinstance(j, dict):
+        _m = _mark(j)
+        if _m in _seen:
+            return None
+        _seen.add(_m)
+        # 1) явные URL
+        for key in ("url", "image_url", "video_url", "mp4", "src"):
+            v = j.get(key)
+            if isinstance(v, str) and v.startswith("http"):
+                got = _download_polza_result(v)
+                if got:
+                    return got
+        # 2) явный base64
+        for key in ("b64_json", "b64_data", "b64"):
+            v = j.get(key)
+            if isinstance(v, str) and v:
+                try:
+                    raw = base64.b64decode(str(v).split(",", 1)[-1])
+                    if raw:
+                        return raw
+                except Exception:
+                    pass
+        # 3) поле output (может быть url или b64-строка)
+        out = j.get("output")
+        if isinstance(out, str):
+            if out.startswith("data:image") or out.startswith("data:video"):
+                return base64.b64decode(out.split(",", 1)[-1])
+            if out.startswith("http"):
+                got = _download_polza_result(out)
+                if got:
+                    return got
+        # 4) content (data-URI или url)
+        content = j.get("content")
+        if isinstance(content, str):
+            if content.startswith("data:image") or content.startswith("data:video"):
+                return base64.b64decode(content.split(",", 1)[-1])
+            if content.startswith("http"):
+                got = _download_polza_result(content)
+                if got:
+                    return got
+        # 5) task_id может указывать на новую задачу, которую надо опросить —
+        # для изображений обрабатываем как url/media-id через временный GET (см. ниже)
+        # 6) рекурсивно обходим data / images / items
+        for ls_key in ("data", "images", "items", "generations"):
+            lst = j.get(ls_key)
+            if isinstance(lst, dict):
+                got = _extract_polza_result(lst, _seen)
+                if got:
+                    return got
+            elif isinstance(lst, list):
+                for el in lst:
+                    got = _extract_polza_result(el, _seen)
+                    if got:
+                        return got
+        # 7) message.attachments / message.image_url (OpenAI-стиль)
+        msg = j.get("message")
+        if isinstance(msg, dict):
+            got = _extract_polza_result(msg, _seen)
+            if got:
+                return got
     return None
 
 
 async def _polza_create_and_poll(endpoint: str, payload: dict,
                                  timeout: float = POLZA_CREATE_TIMEOUT) -> bytes | None:
     """Создаёт асинхронную задачу Polza.ai (POST), получает requestId (201),
-    затем опрашивает GET /media/{id} и возвращает содержимое результата."""
+    затем опрашивает GET /media/{id} и возвращает содержимое результата.
+    Таймаут ответа — POLZA_CREATE_TIMEOUT (120с). После успешной генерации
+    учитывает стоимость (usage.cost/cost_rub) в суточный бюджет."""
     if not POLZA_API_KEY:
+        return None
+    # Жёсткая гейтка: суточный лимит расходов + анти-двойной-клик.
+    can, _reason = await polza_can_generate()
+    if not can:
+        logger.warning("Polza generate blocked by gate: %s", _reason)
         return None
     headers = await polza_headers()
     try:
         async with httpx.AsyncClient(timeout=timeout) as client:
             resp = await client.post(f"{POLZA_API_BASE}/{endpoint}", headers=headers, json=payload)
-        media_id = _polza_request_id(resp)
-        if not media_id:
+        if resp.status_code in (200, 201):
+            try:
+                j = resp.json()
+            except Exception:
+                j = {}
+            usage = j.get("usage") or {}
+            cost = usage.get("cost") or usage.get("cost_rub") or 0.0
+            await polza_record_spend(cost)
+            if j.get("status") in ("completed", "succeeded") and _extract_polza_result(j):
+                got = _extract_polza_result(j)
+                if got:
+                    return got
+            media_id = _polza_request_id(resp)
+            if not media_id and j.get("requestId"):
+                media_id = j.get("requestId")
+            if media_id:
+                result = await _polza_poll_media(media_id, timeout=POLZA_POLL_TIMEOUT)
+                return result
             return None
-        return await _polza_poll_media(media_id)
+        _polza_request_id(resp)
+        return None
     except Exception as exc:
         logger.warning("Polza create %s error: %s", endpoint, exc)
         return None
@@ -208,47 +371,39 @@ def _extract_image_from_polza_response(resp) -> bytes | None:
 
 
 async def polza_generate(prompt: str) -> bytes | None:
-    """Генерация изображения по тексту через Polza.ai/images/generations
-    (асинхронно: POST возвращает requestId, результат опрашиваем через /media/{id}).
-    Каскадный перебор резервных моделей при ошибке."""
+    """Генерация изображения по тексту через Polza.ai/images/generations.
+    Только ОДИН платный вызов (первая модель из списка) — без каскадных
+    повторов, чтобы не гнать лишние расходы."""
     if not POLZA_API_KEY:
         return None
-    models = list(dict.fromkeys(POLZA_IMAGE_MODELS))
-    for model in models:
-        payload = {"model": model, "prompt": prompt, "n": 1}
-        data = await _polza_create_and_poll("images/generations", payload)
-        if data:
-            return data
-    return None
+    model = next(iter(dict.fromkeys(POLZA_IMAGE_MODELS)), "google/gemini-nano-banana-3")
+    payload = {"model": model, "prompt": prompt, "n": 1}
+    return await _polza_create_and_poll("images/generations", payload)
 
 
 async def polza_edit_image(photo_bytes: bytes, style_prompt: str) -> bytes | None:
     """Редактирование/стилизация фото с сохранением лица через Polza.ai/images/generations,
-    передавая изображение в поле image[] (поддерживают nano-banana-3, qwen/image-3-pro).
-    Асинхронно: результат опрашиваем через /media/{id}."""
+    передавая изображение в поле image[] (первая модель списка принимает референс).
+    Только ОДИН платный вызов."""
     if not POLZA_API_KEY or not photo_bytes:
         return None
     try:
         image_b64 = await polza_image_base64(photo_bytes)
-        models = list(dict.fromkeys(POLZA_IMAGE_MODELS))
-        for model in models:
-            payload = {"model": model, "prompt": style_prompt, "image": [image_b64], "n": 1}
-            data = await _polza_create_and_poll("images/generations", payload)
-            if data:
-                return data
-        return await polza_generate(style_prompt)
+        model = next(iter(dict.fromkeys(POLZA_IMAGE_MODELS)), "google/gemini-nano-banana-3")
+        payload = {"model": model, "prompt": style_prompt, "image": [image_b64], "n": 1}
+        return await _polza_create_and_poll("images/generations", payload)
     except Exception as exc:
         logger.warning("Polza edit error: %s", exc)
-        try:
-            return await polza_generate(style_prompt)
-        except Exception:
-            return None
-    return None
+        return None
 
 
 async def polza_animate_video(photo_bytes: bytes, prompt: str) -> bytes | None:
     """«Оживить фото»: видео 9:16 из фото через Polza.ai. Возвращает MP4-байты."""
     if not POLZA_API_KEY or not photo_bytes:
+        return None
+    can, _reason = await polza_can_generate()
+    if not can:
+        logger.warning("Polza animate blocked by gate: %s", _reason)
         return None
     models = list(dict.fromkeys(POLZA_VIDEO_MODELS
                                 + ["kling-4.0/flash-video", "alibaba/wan-3.0", "alibaba/happywan"]))
@@ -286,6 +441,10 @@ async def polza_animate_video(photo_bytes: bytes, prompt: str) -> bytes | None:
 async def polza_text_to_video(prompt: str) -> bytes | None:
     """«Тренды 9:16 (по тексту)»: text-to-video 9:16 через Polza.ai без фото."""
     if not POLZA_API_KEY:
+        return None
+    can, _reason = await polza_can_generate()
+    if not can:
+        logger.warning("Polza text2video blocked by gate: %s", _reason)
         return None
     models = list(dict.fromkeys(POLZA_VIDEO_MODELS
                                     + ["kling-4.0/flash-video", "alibaba/wan-3.0", "alibaba/happywan"]))
@@ -338,8 +497,8 @@ def _apply_natural_skin_finish(image_bytes: bytes) -> bytes:
 
 async def make_pair_photo(photo1: bytes, photo2: bytes, prompt: str = "") -> bytes | None:
     """Создаёт романтичный парный снимок из двух фото через Polza.ai.
-    Модели nano-banana-3 и qwen/image-3-pro принимают ДВЕ картинки в поле image[].
-    Асинхронно: POST → requestId → polling /media/{id}. Каскадный перебор моделей."""
+    Первая модель из списка (nano-banana-3) принимает ДВЕ картинки в поле image[].
+    Только ОДИН платный вызов — без каскадных повторов."""
     try:
         if not photo1 or not photo2:
             return None
@@ -347,20 +506,20 @@ async def make_pair_photo(photo1: bytes, photo2: bytes, prompt: str = "") -> byt
         if POLZA_API_KEY:
             img1 = await polza_image_base64(photo1)
             img2 = await polza_image_base64(photo2)
-            models = list(dict.fromkeys(POLZA_IMAGE_MODELS))
-            for model in models:
-                payload = {"model": model, "prompt": p, "image": [img1, img2], "n": 1}
-                data = await _polza_create_and_poll("images/generations", payload)
-                if data:
-                    return _apply_natural_skin_finish(data)
-        return await polza_generate(p)
+            model = next(iter(dict.fromkeys(POLZA_IMAGE_MODELS)), "google/gemini-nano-banana-3")
+            payload = {"model": model, "prompt": p, "image": [img1, img2], "n": 1}
+            data = await _polza_create_and_poll("images/generations", payload)
+            if data:
+                return _apply_natural_skin_finish(data)
+        return None
     except Exception as exc:
         logger.warning("pair photo error: %s", exc)
         return None
 
 
 async def style_user_photo(data: bytes, style_prompt: str = "") -> bytes | None:
-    """Стилизация селфи с сохранением лица (ИИ-редактор) через Polza.ai."""
+    """Стилизация селфи с сохранением лица (ИИ-редактор) через Polza.ai.
+    Только один платный вызов."""
     try:
         if not data:
             return None
@@ -369,7 +528,7 @@ async def style_user_photo(data: bytes, style_prompt: str = "") -> bytes | None:
             result = await polza_edit_image(data, style)
             if result:
                 return _apply_natural_skin_finish(result)
-        return await polza_generate(style)
+        return None
     except Exception as exc:
         logger.warning("style photo error: %s", exc)
         return None

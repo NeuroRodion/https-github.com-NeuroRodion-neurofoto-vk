@@ -24,7 +24,7 @@ from aiohttp import web
 import db_core as db
 import polza_core
 from polza_core import (ideal_generate_image, make_pair_photo, polza_animate_video,
-                        polza_text_to_video, style_user_photo)
+                        polza_text_to_video, style_user_photo, polza_can_generate)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 logger = logging.getLogger("neuralphoto")
@@ -426,6 +426,19 @@ async def _api_webapp_run(request):
     video_cost = 3 if animate_charge else 0
     pair_cost = 5 if pair_charge else 0
     cost = video_cost or pair_cost or 1
+    # Жёсткий порог расходов Polza.ai и анти-двойной-клик проверяем ДО списания ✦,
+    # чтобы при превышении суточного лимита не списывать пользовательский баланс.
+    try:
+        polza_ok, polza_reason = await polza_can_generate()
+        if not polza_ok:
+            if polza_reason == "daily_budget_limit":
+                logger.warning("Polza daily budget reached; block generation for vk_%s", user_id)
+                return web.json_response({"ok": False, "error": "polza_budget",
+                                          "message": "Достигнут суточный лимит генераций ИИ. Попробуйте завтра."})
+            return web.json_response({"ok": False, "error": "rate_limit",
+                                      "message": "Слишком быстро. Подождите немного и повторите."})
+    except Exception:
+        pass
     # Для всех пользователей, кроме владельца, строго проверяем баланс >= стоимости
     # ПЕРЕД запуском генерации. При нехватке — ошибка для открытия тарифов.
     if not is_owner and gens_left < cost:
