@@ -5,6 +5,7 @@
 для всех фото-режимов (Фото-образы, Парное фото, ИИ-редактор, «Оживить фото»),
 с резервами FLUX.1 (HF) и Pollinations. Функции возвращают bytes (JPEG/MP4).
 """
+import asyncio
 import base64
 import io
 import logging
@@ -16,17 +17,30 @@ import httpx
 
 logger = logging.getLogger("neuralphoto.polza")
 
+# Реальные id моделей из каталога Polza.ai GET /api/v1/models (проверены живьём).
+# Модели, принимающие ОДНО изображение + текстовый промпт (для пары — две картинки):
 POLZA_API_KEY = os.getenv("POLZA_API_KEY", "pza_VIKUHcUAFkxtcsieA4GdepVXtmKDFSR-").strip()
 POLZA_API_BASE = os.getenv("POLZA_API_BASE", "https://api.polza.ai/api/v1").rstrip("/")
 POLZA_IMAGE_GEN_MODEL = os.getenv("POLZA_IMAGE_GEN_MODEL", "google/gemini-nano-banana-3").strip()
 POLZA_IMAGE_EDIT_MODEL = os.getenv("POLZA_IMAGE_EDIT_MODEL", "google/gemini-nano-banana-3").strip()
 POLZA_VIDEO_MODEL = os.getenv("POLZA_VIDEO_MODEL", "google/veo-3.1-lite").strip()
+# Модели изображений (для 1 фото): первая пробуется первой, при любой ошибке —
+# каскадный перебор к следующим. google/gemini-nano-banana-3 и qwen/image-3-pro
+# принимают и 2 референсных фото (поле image[]), kling-4.0/image — одно.
 POLZA_IMAGE_MODELS = [m.strip() for m in os.getenv(
     "POLZA_IMAGE_MODELS",
-    "google/gemini-nano-banana-3,kling-4.0/image").split(",") if m.strip()] or ["google/gemini-nano-banana-3"]
+    "google/gemini-nano-banana-3,qwen/image-3-pro,black-forest-labs/flux-3-image,kling-4.0/image").split(",") if m.strip()] or ["google/gemini-nano-banana-3"]
+# Модели видео. google/veo-3.1-lite, alibaba/happywan-prime, bytedance/seedance-2-5-flash
+# создаются асинхронно через POST /media и опрашиваются через GET /media/{id}.
 POLZA_VIDEO_MODELS = [m.strip() for m in os.getenv(
     "POLZA_VIDEO_MODELS",
-    "google/veo-3.1-lite,bytedance/seedance-2-5-flash,alibaba/happywan-prime").split(",") if m.strip()] or ["google/veo-3.1-lite"]
+    "google/veo-3.1-lite,alibaba/happywan-prime,bytedance/seedance-2-5-flash").split(",") if m.strip()] or ["google/veo-3.1-lite"]
+
+# Таймауты опроса асинхронной генерации Polza.ai (POST отдаёт только requestId;
+# результат дозревает и забирается через GET /media/{id}).
+POLZA_CREATE_TIMEOUT = 120.0
+POLZA_POLL_TIMEOUT = 180.0
+POLZA_POLL_INTERVAL = 3.0
 
 HF_TOKEN = os.getenv("HF_TOKEN", "").strip()
 HF_FLUX_MODEL = os.getenv("HF_FLUX_MODEL", "black-forest-labs/FLUX.1-schnell").strip()
@@ -62,12 +76,109 @@ def _download_polza_result(url: str) -> bytes | None:
     return None
 
 
+async def _polza_request_id(resp) -> str | None:
+    """Вытаскивает requestId/ид из ответа POST Polza.ai; логирует текст ошибки.
+    Возвращает (request_id, detail)."""
+    try:
+        j = resp.json()
+    except Exception:
+        j = {}
+    if resp.status_code in (200, 201):
+        rid = j.get("requestId") or j.get("id") or ""
+        if rid:
+            return rid
+    detail = ""
+    err = j.get("error")
+    if isinstance(err, dict):
+        detail = err.get("message") or j.get("message") or ""
+    detail = detail or j.get("message") or resp.text[:300]
+    logger.warning("Polza POST HTTP %s: %s", resp.status_code, detail)
+    return None
+
+
+async def _polza_poll_media(media_id: str, expect_image: bool = False,
+                            timeout: float = POLZA_POLL_TIMEOUT) -> bytes | None:
+    """Опрашивает GET /media/{media_id} до готовности, скачивает результат.
+    Для изображений берём url из data[0].url; для видео — url из data[0].url.
+    Логирует точный текст ошибки Polza.ai при failure."""
+    import time as _time
+    headers = await polza_headers()
+    deadline = _time.monotonic() + timeout
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        while _time.monotonic() < deadline:
+            try:
+                resp = await client.get(f"{POLZA_API_BASE}/media/{media_id}", headers=headers)
+            except Exception as exc:
+                logger.warning("Polza poll %s transport error: %s", media_id, exc)
+                await asyncio.sleep(POLZA_POLL_INTERVAL)
+                continue
+            if resp.status_code != 200:
+                logger.warning("Polza poll %s HTTP %s: %.200s", media_id, resp.status_code, resp.text[:200])
+                await asyncio.sleep(POLZA_POLL_INTERVAL)
+                continue
+            try:
+                j = resp.json()
+            except Exception:
+                j = {}
+            status = str(j.get("status", "")).lower()
+            if status in ("completed", "succeeded"):
+                data = j.get("data") or []
+                item = data[0] or {}
+                url = item.get("url") or item.get("image_url") or item.get("video_url") or item.get("mp4")
+                if not url:
+                    content = str(j.get("content", ""))
+                    if content.startswith("data:video") or content.startswith("data:image"):
+                        b = base64.b64decode(content.split(",", 1)[-1])
+                        if b:
+                            return b
+                    if "http" in content:
+                        url = content.strip().strip('"')
+                if url:
+                    downloaded = _download_polza_result(str(url))
+                    if downloaded:
+                        return downloaded
+                    logger.warning("Polza poll %s: не удалось скачать %s", media_id, url)
+                    return None
+                logger.warning("Polza poll %s: completed, но без url/данных: %.200s", media_id, resp.text[:200])
+                return None
+            if status in ("failed", "error", "canceled", "cancelled"):
+                detail = ""
+                err = j.get("error")
+                if isinstance(err, dict):
+                    detail = err.get("message") or ""
+                detail = detail or j.get("message") or resp.text[:300]
+                logger.error("Polza poll %s: generation failed: %s", media_id, detail)
+                return None
+            await asyncio.sleep(POLZA_POLL_INTERVAL)
+    logger.warning("Polza poll %s: таймаут %ss (статус всё ещё %s)",
+                   media_id, timeout, status if 'status' in locals() else 'processing')
+    return None
+
+
+async def _polza_create_and_poll(endpoint: str, payload: dict,
+                                 timeout: float = POLZA_CREATE_TIMEOUT) -> bytes | None:
+    """Создаёт асинхронную задачу Polza.ai (POST), получает requestId (201),
+    затем опрашивает GET /media/{id} и возвращает содержимое результата."""
+    if not POLZA_API_KEY:
+        return None
+    headers = await polza_headers()
+    try:
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            resp = await client.post(f"{POLZA_API_BASE}/{endpoint}", headers=headers, json=payload)
+        media_id = _polza_request_id(resp)
+        if not media_id:
+            return None
+        return await _polza_poll_media(media_id)
+    except Exception as exc:
+        logger.warning("Polza create %s error: %s", endpoint, exc)
+        return None
+
+
 def _extract_image_from_polza_response(resp) -> bytes | None:
-    """Достаёт картинку (b64/url) из ответа Polza.ai: generations → data[0].b64_json/url,
-    chat/completions → choices[0].message.image_url / content."""
+    """(зарезервировано) Достаёт картинку из синхронного ответа, если POST её вернул
+    сразу. Актуальная схема Polza.ai — асинхронная: устаревшая, но сохранена для падения."""
     try:
         if resp.status_code != 200:
-            logger.warning("Polza HTTP %s: %.150s", resp.status_code, resp.text[:150])
             return None
         j = resp.json()
         data = j.get("data") or []
@@ -91,66 +202,40 @@ def _extract_image_from_polza_response(resp) -> bytes | None:
                 url = msg.get("image_url")
             if url:
                 return _download_polza_result(url)
-        content = str(choices[0].get("message", {}).get("content", "")) if choices else ""
-        if content.startswith("data:image"):
-            return base64.b64decode(content.split(",", 1)[-1])
     except Exception as exc:
         logger.warning("Polza extract error: %s", exc)
     return None
 
 
 async def polza_generate(prompt: str) -> bytes | None:
-    """Генерация изображения по тексту через Polza.ai/images/generations."""
+    """Генерация изображения по тексту через Polza.ai/images/generations
+    (асинхронно: POST возвращает requestId, результат опрашиваем через /media/{id}).
+    Каскадный перебор резервных моделей при ошибке."""
     if not POLZA_API_KEY:
         return None
     models = list(dict.fromkeys(POLZA_IMAGE_MODELS))
     for model in models:
-        try:
-            headers = await polza_headers()
-            payload = {"model": model, "prompt": prompt, "n": 1}
-            async with httpx.AsyncClient(timeout=120.0) as client:
-                resp = await client.post(f"{POLZA_API_BASE}/images/generations", headers=headers, json=payload)
-                decoded = _extract_image_from_polza_response(resp)
-                if decoded:
-                    return decoded
-                chat_payload = {"model": model, "messages": [{"role": "user", "content": prompt}]}
-                resp = await client.post(f"{POLZA_API_BASE}/chat/completions", headers=headers, json=chat_payload)
-                decoded = _extract_image_from_polza_response(resp)
-                if decoded:
-                    return decoded
-        except Exception as exc:
-            logger.warning("Polza generate %s error: %s", model, exc)
+        payload = {"model": model, "prompt": prompt, "n": 1}
+        data = await _polza_create_and_poll("images/generations", payload)
+        if data:
+            return data
     return None
 
 
 async def polza_edit_image(photo_bytes: bytes, style_prompt: str) -> bytes | None:
-    """Редактирование/стилизация фото с сохранением лица через Polza.ai/images/edits."""
+    """Редактирование/стилизация фото с сохранением лица через Polza.ai/images/generations,
+    передавая изображение в поле image[] (поддерживают nano-banana-3, qwen/image-3-pro).
+    Асинхронно: результат опрашиваем через /media/{id}."""
     if not POLZA_API_KEY or not photo_bytes:
         return None
     try:
-        headers = await polza_headers()
         image_b64 = await polza_image_base64(photo_bytes)
         models = list(dict.fromkeys(POLZA_IMAGE_MODELS))
         for model in models:
-            edit_payload = {"model": model, "prompt": style_prompt, "image": image_b64, "n": 1}
-            async with httpx.AsyncClient(timeout=120.0) as client:
-                resp = await client.post(f"{POLZA_API_BASE}/images/edits", headers=headers, json=edit_payload)
-                decoded = _extract_image_from_polza_response(resp)
-                if decoded:
-                    return decoded
-        for model in models:
-            chat_payload = {
-                "model": model,
-                "messages": [{"role": "user", "content": [
-                    {"type": "text", "text": style_prompt},
-                    {"type": "image_url", "image_url": {"url": image_b64}},
-                ]}],
-            }
-            async with httpx.AsyncClient(timeout=120.0) as client:
-                resp = await client.post(f"{POLZA_API_BASE}/chat/completions", headers=headers, json=chat_payload)
-                decoded = _extract_image_from_polza_response(resp)
-                if decoded:
-                    return decoded
+            payload = {"model": model, "prompt": style_prompt, "image": [image_b64], "n": 1}
+            data = await _polza_create_and_poll("images/generations", payload)
+            if data:
+                return data
         return await polza_generate(style_prompt)
     except Exception as exc:
         logger.warning("Polza edit error: %s", exc)
@@ -165,7 +250,8 @@ async def polza_animate_video(photo_bytes: bytes, prompt: str) -> bytes | None:
     """«Оживить фото»: видео 9:16 из фото через Polza.ai. Возвращает MP4-байты."""
     if not POLZA_API_KEY or not photo_bytes:
         return None
-    models = list(dict.fromkeys(POLZA_VIDEO_MODELS + ["minimax/video-01-live", "luma/ray-2"]))
+    models = list(dict.fromkeys(POLZA_VIDEO_MODELS
+                                + ["kling-4.0/flash-video", "alibaba/wan-3.0", "alibaba/happywan"]))
     image_b64 = await polza_image_base64(photo_bytes, max_side=1280)
     for model in models:
         try:
@@ -201,7 +287,8 @@ async def polza_text_to_video(prompt: str) -> bytes | None:
     """«Тренды 9:16 (по тексту)»: text-to-video 9:16 через Polza.ai без фото."""
     if not POLZA_API_KEY:
         return None
-    models = list(dict.fromkeys(POLZA_VIDEO_MODELS + ["minimax/video-01-live", "luma/ray-2"]))
+    models = list(dict.fromkeys(POLZA_VIDEO_MODELS
+                                    + ["kling-4.0/flash-video", "alibaba/wan-3.0", "alibaba/happywan"]))
     for model in models:
         try:
             headers = await polza_headers()
@@ -250,28 +337,22 @@ def _apply_natural_skin_finish(image_bytes: bytes) -> bytes:
 
 
 async def make_pair_photo(photo1: bytes, photo2: bytes, prompt: str = "") -> bytes | None:
-    """Создаёт романтичный парный снимок из двух фото через Polza.ai."""
+    """Создаёт романтичный парный снимок из двух фото через Polza.ai.
+    Модели nano-banana-3 и qwen/image-3-pro принимают ДВЕ картинки в поле image[].
+    Асинхронно: POST → requestId → polling /media/{id}. Каскадный перебор моделей."""
     try:
         if not photo1 or not photo2:
             return None
         p = prompt or "романтичный снимок пары вместе, нежный кадр"
         if POLZA_API_KEY:
-            headers = await polza_headers()
             img1 = await polza_image_base64(photo1)
             img2 = await polza_image_base64(photo2)
-            chat_payload = {
-                "model": POLZA_IMAGE_EDIT_MODEL,
-                "messages": [{"role": "user", "content": [
-                    {"type": "text", "text": p},
-                    {"type": "image_url", "image_url": {"url": img1}},
-                    {"type": "image_url", "image_url": {"url": img2}},
-                ]}],
-            }
-            async with httpx.AsyncClient(timeout=120.0) as client:
-                resp = await client.post(f"{POLZA_API_BASE}/chat/completions", headers=headers, json=chat_payload)
-                decoded = _extract_image_from_polza_response(resp)
-                if decoded:
-                    return _apply_natural_skin_finish(decoded)
+            models = list(dict.fromkeys(POLZA_IMAGE_MODELS))
+            for model in models:
+                payload = {"model": model, "prompt": p, "image": [img1, img2], "n": 1}
+                data = await _polza_create_and_poll("images/generations", payload)
+                if data:
+                    return _apply_natural_skin_finish(data)
         return await polza_generate(p)
     except Exception as exc:
         logger.warning("pair photo error: %s", exc)
